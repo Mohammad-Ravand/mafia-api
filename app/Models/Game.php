@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Game extends Model
+{
+    use HasFactory;
+
+    /**
+     * Indicates if the model should be timestamped.
+     *
+     * @var bool
+     */
+    public $timestamps = false;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
+    protected $fillable = [
+        'creator_id',
+        'name',
+        'status',
+        'code',
+        'turn_time',
+        'player_count',
+        'citizen_count',
+        'mafia_count',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'status' => 'integer',
+        'turn_time' => 'integer',
+        'player_count' => 'integer',
+        'citizen_count' => 'integer',
+        'mafia_count' => 'integer',
+    ];
+
+    /**
+     * Game status constants
+     */
+    const STATUS_WAITING = 1;
+
+    const STATUS_PROCESSING = 2;
+
+    const STATUS_ENDED = 3;
+
+    /**
+     * Get the status label.
+     */
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status) {
+            self::STATUS_WAITING => 'Waiting',
+            self::STATUS_PROCESSING => 'Processing',
+            self::STATUS_ENDED => 'Ended',
+            default => 'Unknown',
+        };
+    }
+
+    /**
+     * Get the creator (admin) of the game.
+     */
+    public function creator()
+    {
+        return $this->belongsTo(\App\Models\Admin::class, 'creator_id');
+    }
+}
