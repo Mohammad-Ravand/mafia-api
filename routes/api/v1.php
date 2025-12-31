@@ -6,11 +6,6 @@ use App\Http\Controllers\Api\V1\ScenarioController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Auth routes (public)
-Route::prefix('auth')->group(function () {
-    Route::post('/login', [AuthController::class, 'login']);
-});
-
 // Protected routes - require authentication
 Route::middleware('auth:sanctum')->group(function () {
 

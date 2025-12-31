@@ -3,11 +3,35 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\RegisterRequest;
+use App\Http\Services\AuthService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    protected AuthService $authService;
+
+    public function __construct(AuthService $authService)
+    {
+        $this->authService = $authService;
+    }
+
+    /**
+     * Register a new user
+     */
+    public function register(RegisterRequest $request)
+    {
+        $this->authService->register($request->validated());
+
+        return api_success([
+            'message' => 'user registered successfully',
+        ], 201);
+    }
+
+    /**
+     * Login user
+     */
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -32,6 +56,9 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Logout user
+     */
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();

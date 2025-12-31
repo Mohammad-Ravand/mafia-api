@@ -19,10 +19,24 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
-        'email',
+        'firstname',
+        'lastname',
+        'full_name',
+        'mobile',
+        'active',
         'password',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function ($user) {
+            $user->full_name = "{$user->firstname} {$user->lastname}";
+        });
+
+        static::updating(function ($user) {
+            $user->full_name = "{$user->firstname} {$user->lastname}";
+        });
+    }
 
     /**
      * The attributes that should be hidden for serialization.
