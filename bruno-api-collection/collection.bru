@@ -1,0 +1,12 @@
+auth {
+  mode: bearer
+}
+
+auth:bearer {
+  token: {{AUTH_TOKEN}}
+}
+
+vars:pre-request {
+  BASE_URL: http://127.0.0.1:8001
+  AUTH_TOKEN: 
+}
