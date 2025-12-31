@@ -11,7 +11,7 @@ class StoreScenarioRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -22,7 +22,26 @@ class StoreScenarioRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'name' => ['required', 'string', 'max:255', 'unique:scenarios,name'],
+            'active' => ['sometimes', 'boolean'],
+            'role_ids' => ['sometimes', 'array'],
+            'role_ids.*' => ['integer', 'exists:roles,id'],
+        ];
+    }
+
+    /**
+     * Get custom messages for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Scenario name is required',
+            'name.unique' => 'Scenario name already exists',
+            'role_ids.array' => 'Role IDs must be an array',
+            'role_ids.*.integer' => 'Each role ID must be an integer',
+            'role_ids.*.exists' => 'One or more role IDs are invalid',
         ];
     }
 }

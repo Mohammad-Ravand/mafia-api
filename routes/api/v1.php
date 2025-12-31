@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\GameController;
+use App\Http\Controllers\Api\V1\ScenarioController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +36,16 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{id}', [GameController::class, 'update']);
         Route::patch('/{id}', [GameController::class, 'update']);
         Route::delete('/{id}', [GameController::class, 'destroy']);
+    });
+
+    // Scenario routes
+    Route::prefix('scenarios')->group(function () {
+        Route::get('/', [ScenarioController::class, 'index']);
+        Route::post('/', [ScenarioController::class, 'store']);
+        Route::get('/{id}', [ScenarioController::class, 'show']);
+        Route::put('/{id}', [ScenarioController::class, 'update']);
+        Route::patch('/{id}', [ScenarioController::class, 'update']);
+        Route::delete('/{id}', [ScenarioController::class, 'destroy']);
     });
 });
 
