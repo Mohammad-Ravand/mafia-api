@@ -14,6 +14,19 @@ class GameResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'code' => $this->code,
+            'status' => [
+                'value' => $this->status,
+                'label' => $this->status_label,
+            ],
+            'turn_time' => $this->turn_time,
+            'player_count' => $this->player_count,
+            'citizen_count' => $this->citizen_count,
+            'mafia_count' => $this->mafia_count,
+            'creator_id' => $this->creator_id,
+        ];
     }
 }

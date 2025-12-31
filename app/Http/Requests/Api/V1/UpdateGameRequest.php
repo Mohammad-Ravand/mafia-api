@@ -11,7 +11,7 @@ class UpdateGameRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -22,7 +22,28 @@ class UpdateGameRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'name' => ['sometimes', 'string', 'max:255'],
+            'status' => ['sometimes', 'integer', 'in:1,2,3'],
+            'turn_time' => ['sometimes', 'integer', 'min:30', 'max:300'],
+            'player_count' => ['sometimes', 'integer', 'min:4', 'max:20'],
+            'citizen_count' => ['sometimes', 'integer', 'min:2'],
+            'mafia_count' => ['sometimes', 'integer', 'min:1'],
+        ];
+    }
+
+    /**
+     * Get custom messages for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'status.in' => 'Status must be 1 (Waiting), 2 (Processing), or 3 (Ended)',
+            'turn_time.min' => 'Turn time must be at least 30 seconds',
+            'turn_time.max' => 'Turn time cannot exceed 300 seconds',
+            'player_count.min' => 'Minimum 4 players are required',
+            'player_count.max' => 'Maximum 20 players are allowed',
         ];
     }
 }
