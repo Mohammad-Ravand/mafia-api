@@ -2,6 +2,7 @@
 
 namespace App\Http\Services;
 
+use App\Jobs\SendOtpJob;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
@@ -15,12 +16,18 @@ class AuthService
      */
     public function register(array $data): User
     {
-        return User::create([
+        $user= User::create([
             'firstname' => $data['first_name'],
             'lastname' => $data['last_name'],
             'mobile' => $data['mobile'],
             'password' => Hash::make($data['password']),
         ]);
+
+        $optService = new OtpService();
+        $opt = $optService->createOtp($user);
+        SendOtpJob::dispatch($opt);
+
+        return $user;
     }
 
     /**
