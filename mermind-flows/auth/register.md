@@ -9,6 +9,6 @@
     API->> MTN: POST opt
     MTN -->> Client: return opt
     Client->> API: POST otp /auth/verify-otp
-    API-->> Client: return verify-status
+    API-->> Client: return jwt
 
 ```
