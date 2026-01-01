@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\RegisterRequest;
+use App\Http\Requests\Api\V1\ResetPasswordRequest;
 use App\Http\Requests\Api\V1\VerifyOtpRequest;
 use App\Http\Services\AuthService;
 use App\Models\User;
@@ -37,7 +38,7 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'mobile' => ['required', 'mobile'],
+            'mobile' => ['required', 'numeric','exists:users,mobile'],
             'password' => ['required'],
         ]);
 
@@ -106,6 +107,26 @@ class AuthController extends Controller
                 'full_name' => $user->full_name,
                 'mobile' => $user->mobile,
             ],
+        ]);
+    }
+
+    /**
+     * Send OTP for password reset
+     */
+    public function resetPassword(ResetPasswordRequest $request)
+    {
+        $user = $this->authService->sendResetPasswordOtp($request->mobile);
+
+        if (!$user) {
+            return api_error(
+                'User not found or not active',
+                'USER_NOT_ACTIVE',
+                400
+            );
+        }
+
+        return api_success([
+            'message' => 'OTP sent successfully to your mobile',
         ]);
     }
 }

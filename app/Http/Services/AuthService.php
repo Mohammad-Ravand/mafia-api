@@ -92,4 +92,33 @@ class AuthService
 
         return $user;
     }
+
+    /**
+     * Send OTP for password reset
+     * Only works for active users
+     *
+     * @param string $mobile
+     * @return User|null
+     */
+    public function sendResetPasswordOtp(string $mobile): ?User
+    {
+        // Find user by mobile
+        $user = User::where('mobile', $mobile)->first();
+
+        if (!$user) {
+            return null;
+        }
+
+        // Check if user is active
+        if (!$user->active) {
+            return null;
+        }
+
+        // Create and send OTP
+        $otpService = new OtpService();
+        $otp = $otpService->createOtp($user);
+        SendOtpJob::dispatch($otp);
+
+        return $user;
+    }
 }
