@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\RegisterRequest;
 use App\Http\Requests\Api\V1\VerifyOtpRequest;
 use App\Http\Services\AuthService;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -36,9 +37,15 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'mobile' => ['required', 'mobile'],
             'password' => ['required'],
         ]);
+
+        // check if user is active
+        $user = User::where('mobile', $credentials['mobile'])->first();
+        if ($user && !$user->active) {
+            return api_error('User is not active', 'USER_NOT_ACTIVE', 403);
+        }
 
         if (! Auth::attempt($credentials)) {
             return api_error('Invalid credentials', 'INVALID_CREDENTIALS', 401);
@@ -51,8 +58,10 @@ class AuthController extends Controller
             'token_type' => 'Bearer',
             'user' => [
                 'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
+                'first_name' => $user->first_name,
+                'last_name' => $user->last_name,
+                'full_name' => $user->full_name,
+                'mobile' => $user->mobile,
             ],
         ]);
     }
@@ -96,7 +105,6 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'full_name' => $user->full_name,
                 'mobile' => $user->mobile,
-                'active' => $user->active,
             ],
         ]);
     }
