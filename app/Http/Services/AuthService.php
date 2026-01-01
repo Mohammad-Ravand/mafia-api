@@ -3,6 +3,7 @@
 namespace App\Http\Services;
 
 use App\Jobs\SendOtpJob;
+use App\Models\Otp;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
@@ -20,6 +21,7 @@ class AuthService
             'firstname' => $data['first_name'],
             'lastname' => $data['last_name'],
             'mobile' => $data['mobile'],
+            'active'=> false,
             'password' => Hash::make($data['password']),
         ]);
 
@@ -49,5 +51,45 @@ class AuthService
     public function getAuthenticatedUser(): ?User
     {
         return auth()->user();
+    }
+
+    /**
+     * Verify OTP and activate user
+     *
+     * @param string $mobile
+     * @param string $code
+     * @return User|null
+     */
+    public function verifyOtpAndActivateUser(string $mobile, string $code): ?User
+    {
+        // Find user by mobile
+        $user = User::where('mobile', $mobile)
+            ->where('active',false)
+            ->first();
+
+        if (!$user) {
+            return null;
+        }
+
+        // Check if user is already active
+        if ($user->active) {
+            return null;
+        }
+
+        // Verify OTP
+        $otpService = new OtpService();
+        if (!$otpService->verifyOtp($user, $code)) {
+            return null;
+        }
+
+        // Activate user
+        $user->update(['active' => true]);
+
+        // Delete the used OTP
+        Otp::where('user_id', $user->id)
+            ->where('code', $code)
+            ->delete();
+
+        return $user;
     }
 }

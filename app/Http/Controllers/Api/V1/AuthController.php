@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\RegisterRequest;
+use App\Http\Requests\Api\V1\VerifyOtpRequest;
 use App\Http\Services\AuthService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -64,5 +65,39 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return api_success(['message' => 'Logged out successfully']);
+    }
+
+    /**
+     * Verify OTP and activate user
+     */
+    public function verifyOtp(VerifyOtpRequest $request)
+    {
+        $user = $this->authService->verifyOtpAndActivateUser(
+            $request->mobile,
+            $request->code
+        );
+
+        if (!$user) {
+            return api_error(
+                'Invalid or expired OTP code',
+                'INVALID_OTP',
+                400
+            );
+        }
+
+        // Generate token for the newly activated user
+        $token = $user->createToken('api')->plainTextToken;
+
+        return api_success([
+            'message' => 'Phone verified successfully',
+            'token' => $token,
+            'token_type' => 'Bearer',
+            'user' => [
+                'id' => $user->id,
+                'full_name' => $user->full_name,
+                'mobile' => $user->mobile,
+                'active' => $user->active,
+            ],
+        ]);
     }
 }
