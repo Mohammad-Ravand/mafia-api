@@ -25,7 +25,7 @@ class ScenarioCollection extends ResourceCollection
             'scenarios' => $this->collection,
             'pagination' => [
                 'current_page' => $this->currentPage(),
-                'total' => $this->total(),
+                'last_page' => $this->lastPage(),
             ],
         ];
     }

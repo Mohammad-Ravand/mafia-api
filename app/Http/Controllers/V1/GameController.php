@@ -5,6 +5,7 @@ namespace App\Http\Controllers\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\V1\StoreGameRequest;
 use App\Http\Requests\V1\UpdateGameRequest;
+use App\Http\Resources\V1\GameCollection;
 use App\Http\Resources\V1\GameResource;
 use App\Http\Services\GameService;
 
@@ -24,15 +25,7 @@ class GameController extends Controller
     {
         $games = $this->gameService->getAllGames(request('per_page', 15));
 
-        return api_success([
-            'games' => GameResource::collection($games->items()),
-            'pagination' => [
-                'current_page' => $games->currentPage(),
-                'last_page' => $games->lastPage(),
-                'per_page' => $games->perPage(),
-                'total' => $games->total(),
-            ],
-        ]);
+        return api_success(new GameCollection($games));
     }
 
     /**
