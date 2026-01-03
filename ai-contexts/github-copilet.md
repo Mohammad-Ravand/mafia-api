@@ -18,7 +18,7 @@ All API request validations are located in:
 
 
 
-app/Http/Requests/Api/V1/
+app/Http/Requests/V1/
 
 
 - Each request handles validation and authorization for a specific endpoint.
@@ -37,7 +37,7 @@ All API controllers are located in:
 
 
 
-app/Http/Controllers/Api/V1/
+app/Http/Controllers/V1/
 
 
 - Controllers handle HTTP requests and responses.
