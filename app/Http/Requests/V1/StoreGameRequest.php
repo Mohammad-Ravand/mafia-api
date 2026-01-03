@@ -22,6 +22,7 @@ class StoreGameRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'scenario_id'=>['required', 'exists:scenarios,id'],
             'name' => ['required', 'string', 'max:255'],
             'code' => ['nullable', 'string', 'max:50', 'unique:games,code'],
             'turn_time' => ['required', 'integer', 'min:30', 'max:300'],

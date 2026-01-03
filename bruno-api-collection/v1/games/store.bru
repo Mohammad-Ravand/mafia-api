@@ -1,0 +1,28 @@
+meta {
+  name: store
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{BASE_URL}}/games
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Midnight Mafia",
+    "code": "MMF-2026",
+    "turn_time": 90,
+    "scenario_id":1,
+    "player_count": 12,
+    "citizen_count": 8,
+    "mafia_count": 4
+  }
+  
+}
+
+settings {
+  encodeUrl: true
+}

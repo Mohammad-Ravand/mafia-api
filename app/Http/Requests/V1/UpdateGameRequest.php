@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\V1;
 
+use App\Enums\GameStatus;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Enum;
 
 class UpdateGameRequest extends FormRequest
 {
@@ -23,7 +25,7 @@ class UpdateGameRequest extends FormRequest
     {
         return [
             'name' => ['sometimes', 'string', 'max:255'],
-            'status' => ['sometimes', 'integer', 'in:1,2,3'],
+            'status' => ['sometimes', new Enum(GameStatus::class)],
             'turn_time' => ['sometimes', 'integer', 'min:30', 'max:300'],
             'player_count' => ['sometimes', 'integer', 'min:4', 'max:20'],
             'citizen_count' => ['sometimes', 'integer', 'min:2'],
@@ -39,7 +41,7 @@ class UpdateGameRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'status.in' => 'Status must be 1 (Waiting), 2 (Processing), or 3 (Ended)',
+            'status.enum' => 'Status must be 1 (Waiting), 2 (Processing), or 3 (Ended)',
             'turn_time.min' => 'Turn time must be at least 30 seconds',
             'turn_time.max' => 'Turn time cannot exceed 300 seconds',
             'player_count.min' => 'Minimum 4 players are required',

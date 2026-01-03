@@ -16,11 +16,12 @@ class GameResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'scenario_id' => $this->scenario_id,
             'name' => $this->name,
             'code' => $this->code,
             'status' => [
                 'value' => $this->status,
-                'label' => $this->status_label,
+                'label' => $this->status->label(),
             ],
             'turn_time' => $this->turn_time,
             'player_count' => $this->player_count,

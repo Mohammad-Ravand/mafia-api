@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\GameStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -22,6 +23,7 @@ class Game extends Model
      * @var array<int, string>
      */
     protected $fillable = [
+        'scenario_id',
         'creator_id',
         'name',
         'status',
@@ -38,7 +40,7 @@ class Game extends Model
      * @var array<string, string>
      */
     protected $casts = [
-        'status' => 'integer',
+        'status' => GameStatus::class,
         'turn_time' => 'integer',
         'player_count' => 'integer',
         'citizen_count' => 'integer',

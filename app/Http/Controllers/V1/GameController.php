@@ -36,7 +36,7 @@ class GameController extends Controller
         $game = $this->gameService->getGameById($id);
 
         if (! $game) {
-            return api_error('Game not found', 'GAME_NOT_FOUND', 404);
+            return api_error('Game not found', 400, 404);
         }
 
         return api_success([
@@ -68,7 +68,7 @@ class GameController extends Controller
         $game = $this->gameService->getGameById($id);
 
         if (! $game) {
-            return api_error('Game not found', 'GAME_NOT_FOUND', 404);
+            return api_error('Game not found', 400, 404);
         }
 
         $this->gameService->updateGame($game, $request->validated());
@@ -86,7 +86,7 @@ class GameController extends Controller
         $game = $this->gameService->getGameById($id);
 
         if (! $game) {
-            return api_error('Game not found', 'GAME_NOT_FOUND', 404);
+            return api_error('Game not found', 400, 404);
         }
 
         $this->gameService->deleteGame($game);

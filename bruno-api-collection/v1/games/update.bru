@@ -1,0 +1,27 @@
+meta {
+  name: update
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{BASE_URL}}/games/1
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Midnight Mafiaa",
+    "turn_time": 90,
+    "scenario_id":1,
+    "player_count": 12,
+    "citizen_count": 8,
+    "mafia_count": 4
+  }
+  
+}
+
+settings {
+  encodeUrl: true
+}
