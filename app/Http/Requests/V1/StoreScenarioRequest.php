@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Api\V1;
+namespace App\Http\Requests\V1;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class UpdateScenarioRequest extends FormRequest
+class StoreScenarioRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -21,10 +21,8 @@ class UpdateScenarioRequest extends FormRequest
      */
     public function rules(): array
     {
-        $scenarioId = $this->route('id');
-
         return [
-            'name' => ['sometimes', 'string', 'max:255', "unique:scenarios,name,{$scenarioId}"],
+            'name' => ['required', 'string', 'max:255', 'unique:scenarios,name'],
             'active' => ['sometimes', 'boolean'],
             'role_ids' => ['sometimes', 'array'],
             'role_ids.*' => ['integer', 'exists:roles,id'],
@@ -39,8 +37,8 @@ class UpdateScenarioRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'name.required' => 'Scenario name is required',
             'name.unique' => 'Scenario name already exists',
-            'active.boolean' => 'Active must be true or false',
             'role_ids.array' => 'Role IDs must be an array',
             'role_ids.*.integer' => 'Each role ID must be an integer',
             'role_ids.*.exists' => 'One or more role IDs are invalid',

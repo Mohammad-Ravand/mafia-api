@@ -8,11 +8,13 @@ if (! function_exists('api_success')) {
      * @param  int  $statusCode
      * @return \Illuminate\Http\JsonResponse
      */
-    function api_success($data = [], int $statusCode = 200)
+    function api_success($data = [],string $message='', int $statusCode = 200)
     {
         return response()->json([
             'status' => true,
             'data' => $data,
+            // message
+            'message' => $message,
             'error' => null,
         ], $statusCode);
     }
@@ -32,8 +34,9 @@ if (! function_exists('api_error')) {
         return response()->json([
             'status' => false,
             'data' => null,
+            // message
             'error' => [
-                'code' => $code ?? 'ERROR',
+                'code' => $code ?? $statusCode,
                 'message' => $message,
             ],
         ], $statusCode);

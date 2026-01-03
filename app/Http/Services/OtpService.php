@@ -27,9 +27,11 @@ class OtpService
      * @param int $expiryMinutes
      * @return Otp
      */
-    public function createOtp(User $user, int $expiryMinutes = 10): Otp
+    public function createOtp(User $user,bool $expireOldOtps=false, int $expiryMinutes = 10): Otp
     {
-        $this->deleteExpiredOtps($user);
+        if ($expireOldOtps) {
+            $this->deleteExpiredOtps($user);
+        }
 
         $otp = Otp::firstOrCreate(
             ['user_id' => $user->id],
@@ -141,17 +143,17 @@ class OtpService
 
         if ($latest) {
             if ($latest->isExpired()) {
-            // Soft delete (delete() will perform a soft delete if the model uses SoftDeletes)
-            $latest->delete();
+                // Soft delete (delete() will perform a soft delete if the model uses SoftDeletes)
+                $latest->delete();
             } else {
-            // Update the existing non-expired OTP with the new code/expiry and reuse it
-            $latest->code = $code;
-            $latest->expires_at = $otp->expires_at ?? Carbon::now()->addMinutes(10);
-            $latest->sent = false;
-            $latest->save();
+                // Update the existing non-expired OTP with the new code/expiry and reuse it
+                $latest->code = $code;
+                $latest->expires_at = $otp->expires_at ?? Carbon::now()->addMinutes(10);
+                $latest->sent = false;
+                $latest->save();
 
-            // Use the updated record as the OTP to send
-            $otp = $latest;
+                // Use the updated record as the OTP to send
+                $otp = $latest;
             }
         }
 
@@ -167,12 +169,9 @@ class OtpService
         // Simulate successful send and mark as sent
         $sent = true;
 
-        if ($sent) {
-            $this->markAsSent($otp);
-            return true;
-        }
 
-        return false;
+
+        return $sent;
     }
 
     /**

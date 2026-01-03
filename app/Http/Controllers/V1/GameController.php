@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Http\Controllers\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Api\V1\StoreGameRequest;
-use App\Http\Requests\Api\V1\UpdateGameRequest;
+use App\Http\Requests\V1\StoreGameRequest;
+use App\Http\Requests\V1\UpdateGameRequest;
 use App\Http\Resources\V1\GameResource;
 use App\Http\Services\GameService;
 
@@ -64,8 +64,7 @@ class GameController extends Controller
 
         return api_success([
             'game' => new GameResource($game),
-            'message' => 'Game created successfully',
-        ], 201);
+        ],'Game created successfully', 201);
     }
 
     /**
@@ -83,8 +82,7 @@ class GameController extends Controller
 
         return api_success([
             'game' => new GameResource($game->fresh()),
-            'message' => 'Game updated successfully',
-        ]);
+        ],'Game updated successfully');
     }
 
     /**
@@ -101,7 +99,6 @@ class GameController extends Controller
         $this->gameService->deleteGame($game);
 
         return api_success([
-            'message' => 'Game deleted successfully',
-        ]);
+        ],'Game deleted successfully');
     }
 }

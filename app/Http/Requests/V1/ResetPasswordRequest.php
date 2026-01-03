@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Api\V1;
+namespace App\Http\Requests\V1;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class StoreScenarioRequest extends FormRequest
+class ResetPasswordRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -22,10 +22,9 @@ class StoreScenarioRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255', 'unique:scenarios,name'],
-            'active' => ['sometimes', 'boolean'],
-            'role_ids' => ['sometimes', 'array'],
-            'role_ids.*' => ['integer', 'exists:roles,id'],
+            'mobile' => ['required', 'string', 'exists:users,mobile'],
+            'password' => ['required','string','min:6'],
+            'code'=>['required', 'string', 'max:8']
         ];
     }
 
@@ -37,11 +36,8 @@ class StoreScenarioRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Scenario name is required',
-            'name.unique' => 'Scenario name already exists',
-            'role_ids.array' => 'Role IDs must be an array',
-            'role_ids.*.integer' => 'Each role ID must be an integer',
-            'role_ids.*.exists' => 'One or more role IDs are invalid',
+            'mobile.required' => 'Mobile number is required',
+            'mobile.exists' => 'Mobile number not found',
         ];
     }
 }

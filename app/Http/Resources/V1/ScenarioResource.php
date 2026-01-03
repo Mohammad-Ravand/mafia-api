@@ -15,11 +15,12 @@ class ScenarioResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            // index for pagination
             'id' => $this->id,
             'name' => $this->name,
             'active' => $this->active,
             'roles' => RoleResource::collection($this->whenLoaded('roles')),
-            'created_at' => $this->created_at?->toISOString(),
+            'created_at' => $this->created_at?->toISOString(), // jalali
             'updated_at' => $this->updated_at?->toISOString(),
         ];
     }

@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Http\Controllers\V1;
 
 use App\Http\Controllers\Controller;
-use App\Models\GameTurn;
+use App\Models\RoleScenario;
 use Illuminate\Http\Request;
 
-class GameTurnController extends Controller
+class RoleScenarioController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -27,7 +27,7 @@ class GameTurnController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(GameTurn $gameTurn)
+    public function show(RoleScenario $roleScenario)
     {
         //
     }
@@ -35,7 +35,7 @@ class GameTurnController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, GameTurn $gameTurn)
+    public function update(Request $request, RoleScenario $roleScenario)
     {
         //
     }
@@ -43,7 +43,7 @@ class GameTurnController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(GameTurn $gameTurn)
+    public function destroy(RoleScenario $roleScenario)
     {
         //
     }

@@ -25,10 +25,6 @@ class AuthService
             'password' => Hash::make($data['password']),
         ]);
 
-        $optService = new OtpService();
-        $opt = $optService->createOtp($user);
-        SendOtpJob::dispatch($opt);
-
         return $user;
     }
 
@@ -64,15 +60,9 @@ class AuthService
     {
         // Find user by mobile
         $user = User::where('mobile', $mobile)
-            ->where('active',false)
             ->first();
 
         if (!$user) {
-            return null;
-        }
-
-        // Check if user is already active
-        if ($user->active) {
             return null;
         }
 
@@ -100,24 +90,37 @@ class AuthService
      * @param string $mobile
      * @return User|null
      */
-    public function sendResetPasswordOtp(string $mobile): ?User
+    public function resetPasswordOtp(array $data): ?User
     {
+        $mobile = $data['mobile'];
+        $code = $data['code'];
+        $password = $data['password'];
+
         // Find user by mobile
-        $user = User::where('mobile', $mobile)->first();
+        $user = User::where('mobile', $mobile)
+            ->first();
 
         if (!$user) {
             return null;
         }
 
-        // Check if user is active
-        if (!$user->active) {
+
+        // Verify OTP
+        $otpService = new OtpService();
+        if (!$otpService->verifyOtp($user, $code)) {
             return null;
         }
 
-        // Create and send OTP
-        $otpService = new OtpService();
-        $otp = $otpService->createOtp($user);
-        SendOtpJob::dispatch($otp);
+        // Activate user
+        $user->update([
+            'active' => true,
+            'password'=>Hash::make($password)
+        ]);
+
+        // Delete the used OTP
+        Otp::where('user_id', $user->id)
+            ->where('code', $code)
+            ->delete();
 
         return $user;
     }

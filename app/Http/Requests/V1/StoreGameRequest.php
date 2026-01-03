@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Api\V1;
+namespace App\Http\Requests\V1;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class UpdateGameRequest extends FormRequest
+class StoreGameRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -22,12 +22,12 @@ class UpdateGameRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'string', 'max:255'],
-            'status' => ['sometimes', 'integer', 'in:1,2,3'],
-            'turn_time' => ['sometimes', 'integer', 'min:30', 'max:300'],
-            'player_count' => ['sometimes', 'integer', 'min:4', 'max:20'],
-            'citizen_count' => ['sometimes', 'integer', 'min:2'],
-            'mafia_count' => ['sometimes', 'integer', 'min:1'],
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['nullable', 'string', 'max:50', 'unique:games,code'],
+            'turn_time' => ['required', 'integer', 'min:30', 'max:300'],
+            'player_count' => ['required', 'integer', 'min:4', 'max:20'],
+            'citizen_count' => ['required', 'integer', 'min:2'],
+            'mafia_count' => ['required', 'integer', 'min:1'],
         ];
     }
 
@@ -39,11 +39,15 @@ class UpdateGameRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'status.in' => 'Status must be 1 (Waiting), 2 (Processing), or 3 (Ended)',
+            'name.required' => 'Game name is required',
+            'turn_time.required' => 'Turn time is required',
             'turn_time.min' => 'Turn time must be at least 30 seconds',
             'turn_time.max' => 'Turn time cannot exceed 300 seconds',
+            'player_count.required' => 'Player count is required',
             'player_count.min' => 'Minimum 4 players are required',
             'player_count.max' => 'Maximum 20 players are allowed',
+            'citizen_count.required' => 'Citizen count is required',
+            'mafia_count.required' => 'Mafia count is required',
         ];
     }
 }

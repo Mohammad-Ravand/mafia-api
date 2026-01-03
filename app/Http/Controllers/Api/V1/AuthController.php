@@ -3,10 +3,14 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Api\V1\RegisterRequest;
-use App\Http\Requests\Api\V1\ResetPasswordRequest;
-use App\Http\Requests\Api\V1\VerifyOtpRequest;
+use App\Http\Requests\V1\RegisterRequest;
+use App\Http\Requests\V1\CheckMobileRequest;
+use App\Http\Requests\V1\SendOtpRequest;
+use App\Http\Requests\V1\ResetPasswordRequest;
+use App\Http\Requests\V1\VerifyOtpRequest;
 use App\Http\Services\AuthService;
+use App\Http\Services\OtpService;
+use App\Jobs\SendOtpJob;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,6 +24,22 @@ class AuthController extends Controller
         $this->authService = $authService;
     }
 
+    public function checkMobile(CheckMobileRequest $request){
+        $mobile = $request->input('mobile');
+
+        $user = User::where('mobile', $mobile)->first();
+
+        if ($user) {
+            return api_success([
+                'exists' => true
+            ]);
+        }
+
+        return api_success([
+            'exists' => false,
+        ]);
+    }
+
     /**
      * Register a new user
      */
@@ -27,9 +47,23 @@ class AuthController extends Controller
     {
         $this->authService->register($request->validated());
 
-        return api_success([
-            'message' => 'user registered successfully',
-        ], 201);
+        return api_success([],'user registered successfully', 201);
+    }
+
+    public function sendOtp(SendOtpRequest $request){
+        $mobile = $request->input('mobile');
+
+        $user = User::where('mobile', $mobile)->first();
+
+        if (!$user) {
+            return api_error('User not found',  404);
+        }
+
+        $optService = new OtpService();
+        $opt = $optService->createOtp($user);
+        SendOtpJob::dispatch($opt);
+
+        return api_success([],'OTP sent successfully');
     }
 
     /**
@@ -74,7 +108,7 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
 
-        return api_success(['message' => 'Logged out successfully']);
+        return api_success([],'Logged out successfully');
     }
 
     /**
@@ -99,7 +133,6 @@ class AuthController extends Controller
         $token = $user->createToken('api')->plainTextToken;
 
         return api_success([
-            'message' => 'Phone verified successfully',
             'token' => $token,
             'token_type' => 'Bearer',
             'user' => [
@@ -107,7 +140,7 @@ class AuthController extends Controller
                 'full_name' => $user->full_name,
                 'mobile' => $user->mobile,
             ],
-        ]);
+        ],'Phone verified successfully');
     }
 
     /**
@@ -115,18 +148,16 @@ class AuthController extends Controller
      */
     public function resetPassword(ResetPasswordRequest $request)
     {
-        $user = $this->authService->sendResetPasswordOtp($request->mobile);
+        $data = $request->validated();
+        $user = $this->authService->resetPasswordOtp($data);
 
         if (!$user) {
             return api_error(
-                'User not found or not active',
-                'USER_NOT_ACTIVE',
+                'User not found',
                 400
             );
         }
 
-        return api_success([
-            'message' => 'OTP sent successfully to your mobile',
-        ]);
+        return api_success([], 'Password has been reset successfully.');
     }
 }

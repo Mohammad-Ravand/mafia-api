@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Http\Controllers\V1;
 
 use App\Http\Controllers\Controller;
-use App\Models\Vote;
+use App\Models\Role;
 use Illuminate\Http\Request;
 
-class VoteController extends Controller
+class RoleController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -27,7 +27,7 @@ class VoteController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Vote $vote)
+    public function show(Role $role)
     {
         //
     }
@@ -35,7 +35,7 @@ class VoteController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Vote $vote)
+    public function update(Request $request, Role $role)
     {
         //
     }
@@ -43,7 +43,7 @@ class VoteController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Vote $vote)
+    public function destroy(Role $role)
     {
         //
     }

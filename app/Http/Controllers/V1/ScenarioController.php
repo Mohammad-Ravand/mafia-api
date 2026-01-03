@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Api\V1;
+namespace App\Http\Controllers\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Api\V1\StoreScenarioRequest;
-use App\Http\Requests\Api\V1\UpdateScenarioRequest;
+use App\Http\Requests\V1\StoreScenarioRequest;
+use App\Http\Requests\V1\UpdateScenarioRequest;
 use App\Http\Resources\V1\ScenarioResource;
 use App\Http\Services\ScenarioService;
 
@@ -73,8 +73,7 @@ class ScenarioController extends Controller
 
         return api_success([
             'scenario' => new ScenarioResource($scenario),
-            'message' => 'Scenario created successfully',
-        ], 201);
+        ],'Scenario created successfully', 201);
     }
 
     /**
@@ -104,8 +103,7 @@ class ScenarioController extends Controller
 
         return api_success([
             'scenario' => new ScenarioResource($scenario->fresh(['roles'])),
-            'message' => 'Scenario updated successfully',
-        ]);
+        ],'Scenario updated successfully');
     }
 
     /**
@@ -121,8 +119,6 @@ class ScenarioController extends Controller
 
         $this->scenarioService->deleteScenario($scenario);
 
-        return api_success([
-            'message' => 'Scenario deleted successfully',
-        ]);
+        return api_success([],'Scenario deleted successfully');
     }
 }
