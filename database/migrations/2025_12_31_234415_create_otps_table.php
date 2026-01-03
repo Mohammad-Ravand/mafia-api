@@ -18,6 +18,7 @@ return new class extends Migration
             $table->boolean('sent')->default(false);
             $table->timestamp('expires_at')->nullable();
             $table->timestamps();
+            $table->softDeletes();
 
             // Index for faster queries
             $table->index(['user_id', 'code']);
