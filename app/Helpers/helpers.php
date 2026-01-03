@@ -14,7 +14,7 @@ if (! function_exists('api_success')) {
             'status' => true,
             'data' => $data,
             // message
-            'message' => $message,
+            ] + (empty($message) ? [] : ['message' => $message]) + [
             'error' => null,
         ], $statusCode);
     }

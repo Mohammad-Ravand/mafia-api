@@ -26,12 +26,13 @@ class ScenarioService
      * @param int $perPage
      * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
      */
-    public function getActiveScenarios(int $perPage = 15)
+    public function getActiveScenarios(int $page = 1)
     {
-        return Scenario::with('roles')
+        return Scenario::select('id', 'name', 'active')
+            ->with('roles')
             ->where('active', true)
             ->latest('id')
-            ->paginate($perPage);
+            ->paginate(null, ['*'], 'page', $page);
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\V1\StoreScenarioRequest;
 use App\Http\Requests\V1\UpdateScenarioRequest;
 use App\Http\Resources\V1\ScenarioResource;
+use App\Http\Resources\V1\ScenarioCollection;
 use App\Http\Services\ScenarioService;
 
 class ScenarioController extends Controller
@@ -22,21 +23,10 @@ class ScenarioController extends Controller
      */
     public function index()
     {
-        $activeOnly = request()->boolean('active_only', false);
 
-        $scenarios = $activeOnly
-            ? $this->scenarioService->getActiveScenarios(request('per_page', 15))
-            : $this->scenarioService->getAllScenarios(request('per_page', 15));
+        $scenarios = $this->scenarioService->getActiveScenarios(request('page', 1));
 
-        return api_success([
-            'scenarios' => ScenarioResource::collection($scenarios->items()),
-            'pagination' => [
-                'current_page' => $scenarios->currentPage(),
-                'last_page' => $scenarios->lastPage(),
-                'per_page' => $scenarios->perPage(),
-                'total' => $scenarios->total(),
-            ],
-        ]);
+        return api_success(new ScenarioCollection($scenarios));
     }
 
     /**
@@ -47,7 +37,7 @@ class ScenarioController extends Controller
         $scenario = $this->scenarioService->getScenarioById($id);
 
         if (! $scenario) {
-            return api_error('Scenario not found', 'SCENARIO_NOT_FOUND', 404);
+            return api_error('Scenario not found', 404, 404);
         }
 
         return api_success([

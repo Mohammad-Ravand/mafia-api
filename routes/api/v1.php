@@ -1,9 +1,7 @@
 <?php
 
-use App\Http\Controllers\V1\AuthController;
 use App\Http\Controllers\V1\GameController;
 use App\Http\Controllers\V1\ScenarioController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Protected routes - require authentication

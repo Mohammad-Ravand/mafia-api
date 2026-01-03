@@ -5,9 +5,13 @@ meta {
 }
 
 get {
-  url: {{BASE_URL}}/scenarios
+  url: {{BASE_URL}}/scenarios?page=2
   body: none
   auth: inherit
+}
+
+params:query {
+  page: 2
 }
 
 settings {
