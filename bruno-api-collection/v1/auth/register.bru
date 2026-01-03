@@ -1,0 +1,24 @@
+meta {
+  name: register
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{BASE_URL}}/auth/register
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "mobile": "09333884830",
+    "first_name":"mohammad",
+    "last_name":"ravand",
+    "password":"password"
+  }
+}
+
+settings {
+  encodeUrl: true
+}

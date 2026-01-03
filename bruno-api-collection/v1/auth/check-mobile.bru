@@ -1,0 +1,21 @@
+meta {
+  name: check-mobile
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{BASE_URL}}/auth/check-mobile
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "mobile":"09333884820"
+  }
+}
+
+settings {
+  encodeUrl: true
+}

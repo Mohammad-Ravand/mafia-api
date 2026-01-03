@@ -1,0 +1,27 @@
+meta {
+  name: login
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{BASE_URL}}/auth/login
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "mobile": "09333884830",
+    "password": "newpassword"
+  }
+}
+
+script:post-response {
+  var token = res.body.data.token;
+  bru.setVar('AUTH_TOKEN', token)
+}
+
+settings {
+  encodeUrl: true
+}
