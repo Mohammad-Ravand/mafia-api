@@ -11,7 +11,7 @@ class StorePlayerRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -22,7 +22,26 @@ class StorePlayerRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'game_id' => ['required', 'exists:games,id'],
+            'user_id' => ['required', 'exists:users,id'],
+            'role_id' => ['nullable', 'exists:roles,id'],
+        ];
+    }
+
+    /**
+     * Get custom messages for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'game_id.required' => 'Game ID is required',
+            'game_id.exists' => 'The selected game does not exist',
+            'user_id.required' => 'User ID is required',
+            'user_id.exists' => 'The selected user does not exist',
+            'role_id.required' => 'Role ID is required',
+            'role_id.exists' => 'The selected role does not exist',
         ];
     }
 }

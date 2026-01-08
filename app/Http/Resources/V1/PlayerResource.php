@@ -14,6 +14,22 @@ class PlayerResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'game_id' => $this->game_id,
+            'user_id' => $this->user_id,
+            'role_id' => $this->role_id,
+            'is_alive' => $this->is_alive,
+            'game' => new GameResource($this->whenLoaded('game')),
+            'user' => $this->whenLoaded('user', fn () => [
+                'id' => $this->user->id,
+                'first_name' => $this->user->first_name,
+                'last_name' => $this->user->last_name,
+                'mobile' => $this->user->mobile,
+            ]),
+            'role' => new RoleResource($this->whenLoaded('role')),
+            'created_at' => $this->created_at?->toDateTimeString(),
+            'updated_at' => $this->updated_at?->toDateTimeString(),
+        ];
     }
 }
