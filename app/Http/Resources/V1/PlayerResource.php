@@ -4,6 +4,7 @@ namespace App\Http\Resources\V1;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Morilog\Jalali\Jalalian;
 
 class PlayerResource extends JsonResource
 {
@@ -28,8 +29,10 @@ class PlayerResource extends JsonResource
                 'mobile' => $this->user->mobile,
             ]),
             'role' => new RoleResource($this->whenLoaded('role')),
-            'created_at' => $this->created_at?->toDateTimeString(),
-            'updated_at' => $this->updated_at?->toDateTimeString(),
+            'created_at' => Jalalian::fromDateTime($this->created_at)
+                ->format('Y/m/d H:i'),
+            'updated_at' => Jalalian::fromDateTime($this->updated_at)
+                ->format('Y/m/d H:i'),
         ];
     }
 }

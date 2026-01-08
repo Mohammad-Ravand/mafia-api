@@ -4,6 +4,7 @@ namespace App\Http\Resources\V1;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Morilog\Jalali\Jalalian;
 
 class ScenarioResource extends JsonResource
 {
@@ -19,6 +20,10 @@ class ScenarioResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'roles' => RoleResource::collection($this->whenLoaded('roles')),
+            'created_at' => Jalalian::fromDateTime($this->created_at)
+                ->format('Y/m/d H:i'),
+            'updated_at' => Jalalian::fromDateTime($this->updated_at)
+                ->format('Y/m/d H:i'),
         ];
     }
 }

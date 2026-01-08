@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Morilog\Jalali\Jalalian;
 
 class GameResource extends JsonResource
 {
@@ -25,6 +26,10 @@ class GameResource extends JsonResource
             'citizen_count' => $this->citizen_count,
             'mafia_count' => $this->mafia_count,
             'creator_id' => $this->creator_id,
+            'created_at' => Jalalian::fromDateTime($this->created_at)
+                ->format('Y/m/d H:i'),
+            'updated_at' => Jalalian::fromDateTime($this->updated_at)
+                ->format('Y/m/d H:i'),
         ];
     }
 }
