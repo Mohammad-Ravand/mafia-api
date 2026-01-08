@@ -17,7 +17,8 @@ Complete CRUD implementation for Player resource with separate layers following 
 - `getAllPlayers($perPage)` - Get paginated players with relationships
 - `getPlayerById($id)` - Get single player with relationships
 - `getPlayersByGameId($gameId)` - Get players by game (bonus method)
-- `createPlayer($data)` - Create new player
+- `createPlayer($data)` - Create single player
+- `createMultiplePlayers($gameId, $userIds, $roleId)` - **Create multiple players at once**
 - `updatePlayer($player, $data)` - Update player
 - `deletePlayer($player)` - Delete player
 
@@ -26,10 +27,11 @@ Complete CRUD implementation for Player resource with separate layers following 
 #### `app/Http/Requests/V1/StorePlayerRequest.php`
 **Rules:**
 - `game_id` - required, must exist in games table
-- `user_id` - required, must exist in users table
-- `role_id` - required, must exist in roles table
-- `nickname` - required, string, max 255 characters
-- `position` - optional, integer, min 1
+- `user_ids` - required, array, minimum 1 user
+- `user_ids.*` - each user_id must exist in users table and be unique (no duplicates)
+- `role_id` - optional, must exist in roles table
+
+**Note:** This endpoint accepts an **array** of user IDs and creates multiple players at once.
 
 #### `app/Http/Requests/V1/UpdatePlayerRequest.php`
 **Rules:**
@@ -55,7 +57,7 @@ Returns paginated collection with:
 **Endpoints:**
 - `index()` - GET /api/v1/players - List all players (paginated)
 - `show($id)` - GET /api/v1/players/{id} - Get single player
-- `store($request)` - POST /api/v1/players - Create player
+- `store($request)` - POST /api/v1/players - **Create multiple players** (accepts array of user_ids)
 - `update($request, $id)` - PUT /api/v1/players/{id} - Update player
 - `destroy($id)` - DELETE /api/v1/players/{id} - Delete player
 
@@ -129,10 +131,8 @@ Content-Type: application/json
 
 {
   "game_id": 1,
-  "user_id": 5,
-  "role_id": 2,
-  "nickname": "John Doe",
-  "position": 1
+  "user_ids": [5, 7, 12, 15],
+  "role_id": 2
 }
 ```
 
@@ -140,9 +140,29 @@ Content-Type: application/json
 ```json
 {
   "success": true,
-  "message": "Player created successfully",
+  "message": "Players created successfully",
   "data": {
-    "player": {...}
+    "players": [
+      {
+        "id": 1,
+        "game_id": 1,
+        "user_id": 5,
+        "role_id": 2,
+        "is_alive": true,
+        "position": 1,
+        ...
+      },
+      {
+        "id": 2,
+        "game_id": 1,
+        "user_id": 7,
+        "role_id": 2,
+        "is_alive": true,
+        "position": 2,
+        ...
+      }
+    ],
+    "count": 4
   }
 }
 ```
@@ -196,6 +216,9 @@ Authorization: Bearer {token}
 ✅ **Eager Loading** - Optimized queries with relationships  
 ✅ **Error Handling** - Consistent error responses  
 ✅ **Authentication** - Protected by Sanctum middleware  
+✅ **Bulk Creation** - Create multiple players at once with array of user_ids  
+✅ **Auto Positioning** - Automatically assigns position numbers sequentially  
+✅ **Duplicate Prevention** - Validates that user_ids are unique in the request  
 
 ---
 
@@ -208,13 +231,37 @@ players:
   - id (primary key)
   - game_id (foreign key → games.id)
   - user_id (foreign key → users.id)
-  - role_id (foreign key → roles.id)
-  - nickname (string)
+  - role_id (foreign key → roles.id, nullable)
   - is_alive (boolean, default: true)
-  - position (integer, nullable)
+  - position (integer, auto-assigned)
   - created_at
   - updated_at
 ```
+
+---
+
+## Usage Examples
+
+### Example 1: Register Multiple Players to a Game
+```json
+POST /api/v1/players
+{
+  "game_id": 5,
+  "user_ids": [10, 20, 30, 40, 50],
+  "role_id": 3
+}
+```
+This will create 5 players with positions 1-5 automatically.
+
+### Example 2: Register Players Without Role
+```json
+POST /api/v1/players
+{
+  "game_id": 5,
+  "user_ids": [10, 20, 30]
+}
+```
+Role assignment can be done later via update endpoint.
 
 ---
 

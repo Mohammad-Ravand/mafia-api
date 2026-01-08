@@ -23,7 +23,8 @@ class StorePlayerRequest extends FormRequest
     {
         return [
             'game_id' => ['required', 'exists:games,id'],
-            'user_id' => ['required', 'exists:users,id'],
+            'user_ids' => ['required', 'array', 'min:1'],
+            'user_ids.*' => ['required', 'exists:users,id', 'distinct'],
             'role_id' => ['nullable', 'exists:roles,id'],
         ];
     }
@@ -38,9 +39,12 @@ class StorePlayerRequest extends FormRequest
         return [
             'game_id.required' => 'Game ID is required',
             'game_id.exists' => 'The selected game does not exist',
-            'user_id.required' => 'User ID is required',
-            'user_id.exists' => 'The selected user does not exist',
-            'role_id.required' => 'Role ID is required',
+            'user_ids.required' => 'User IDs are required',
+            'user_ids.array' => 'User IDs must be an array',
+            'user_ids.min' => 'At least one user ID is required',
+            'user_ids.*.required' => 'Each user ID is required',
+            'user_ids.*.exists' => 'One or more selected users do not exist',
+            'user_ids.*.distinct' => 'Duplicate user IDs are not allowed',
             'role_id.exists' => 'The selected role does not exist',
         ];
     }

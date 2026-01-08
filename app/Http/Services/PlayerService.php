@@ -57,6 +57,39 @@ class PlayerService
     }
 
     /**
+     * Create multiple players for a game
+     *
+     * @param int $gameId
+     * @param array $userIds
+     * @param int|null $roleId
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function createMultiplePlayers(int $gameId, array $userIds, ?int $roleId = null)
+    {
+        $players = [];
+        $position = 1;
+
+        foreach ($userIds as $userId) {
+            $players[] = [
+                'game_id' => $gameId,
+                'user_id' => $userId,
+                'role_id' => $roleId,
+                'is_alive' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+            $position++;
+        }
+
+        Player::insert($players);
+
+        return Player::with(['game', 'user', 'role'])
+            ->where('game_id', $gameId)
+            ->whereIn('user_id', $userIds)
+            ->get();
+    }
+
+    /**
      * Update a player
      *
      * @param Player $player

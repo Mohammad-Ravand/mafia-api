@@ -50,13 +50,17 @@ class PlayerController extends Controller
     public function store(StorePlayerRequest $request)
     {
         $data = $request->validated();
-        $data['is_alive'] = true; // New players are alive by default
 
-        $player = $this->playerService->createPlayer($data);
+        $players = $this->playerService->createMultiplePlayers(
+            $data['game_id'],
+            $data['user_ids'],
+            $data['role_id'] ?? null
+        );
 
         return api_success([
-            'player' => new PlayerResource($player),
-        ], 'Player created successfully', 201);
+            'players' => PlayerResource::collection($players),
+            'count' => $players->count(),
+        ], 'Players created successfully', 201);
     }
 
     /**
