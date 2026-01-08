@@ -3,6 +3,7 @@
 namespace App\Http\Requests\V1;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class StorePlayerRequest extends FormRequest
 {
@@ -27,6 +28,32 @@ class StorePlayerRequest extends FormRequest
             'user_ids.*' => ['required', 'exists:users,id', 'distinct'],
             'role_id' => ['nullable', 'exists:roles,id'],
         ];
+    }
+
+    /**
+     * Configure the validator instance.
+     */
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            $gameId = $this->input('game_id');
+            $userIds = $this->input('user_ids', []);
+
+            if ($gameId && is_array($userIds)) {
+                // Check if any user is already registered in this game
+                $existingPlayers = \App\Models\Player::where('game_id', $gameId)
+                    ->whereIn('user_id', $userIds)
+                    ->pluck('user_id')
+                    ->toArray();
+
+                if (! empty($existingPlayers)) {
+                    $validator->errors()->add(
+                        'user_ids',
+                        'One or more users are already registered in this game. User IDs: ' . implode(', ', $existingPlayers)
+                    );
+                }
+            }
+        });
     }
 
     /**
