@@ -35,10 +35,16 @@ Complete CRUD implementation for Player resource with separate layers following 
 
 #### `app/Http/Requests/V1/UpdatePlayerRequest.php`
 **Rules:**
-- `role_id` - optional, must exist in roles table
-- `nickname` - optional, string, max 255 characters
+- `game_id` - optional, must exist in games table
+- `user_id` - optional, must exist in users table
+- `role_id` - optional, nullable, must exist in roles table
 - `is_alive` - optional, boolean
 - `position` - optional, integer, min 1
+
+**Unique Constraint Check:**
+- Validates that the combination of game_id and user_id is unique
+- Excludes the current player being updated
+- Works when updating either game_id or user_id or both
 
 ### 4. **Resources**
 
@@ -174,8 +180,21 @@ Authorization: Bearer {token}
 Content-Type: application/json
 
 {
-  "nickname": "New Nickname",
-  "is_alive": false
+  "role_id": 3,
+  "is_alive": false,
+  "position": 5
+}
+```
+
+**Or update game/user assignment:**
+```http
+PUT /api/v1/players/{id}
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "game_id": 2,
+  "user_id": 10
 }
 ```
 
@@ -186,6 +205,19 @@ Content-Type: application/json
   "message": "Player updated successfully",
   "data": {
     "player": {...}
+  }
+}
+```
+
+**Error Response (if user already in game):**
+```json
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": {
+    "user_id": [
+      "This user is already registered in this game."
+    ]
   }
 }
 ```

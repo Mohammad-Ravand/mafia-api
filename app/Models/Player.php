@@ -20,9 +20,7 @@ class Player extends Model
         'game_id',
         'user_id',
         'role_id',
-        'nickname',
         'is_alive',
-        'position',
     ];
 
     /**
@@ -32,7 +30,6 @@ class Player extends Model
      */
     protected $casts = [
         'is_alive' => 'boolean',
-        'position' => 'integer',
     ];
 
     /**
