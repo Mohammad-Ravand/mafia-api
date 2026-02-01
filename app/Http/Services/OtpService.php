@@ -33,12 +33,19 @@ class OtpService
             $this->deleteExpiredOtps($user);
         }
 
+        $otpCode = $this->generateCode();
+        $isSentOtp = $this->sendOtp($user->mobile, $otpCode);
+
         $otp = Otp::firstOrCreate(
-            ['user_id' => $user->id],
             [
-            'code' => $this->generateCode(),
-            'sent' => false,
-            'expires_at' => Carbon::now()->addMinutes($expiryMinutes),
+                'userable_type' => get_class($user),
+                'userable_id' => $user->id,
+            ],
+            [
+                'code' => $otpCode,
+                'mobile' => $user->mobile,
+                'sent' => $isSentOtp,
+                'expires_at' => Carbon::now()->addMinutes($expiryMinutes),
             ]
         );
 
@@ -64,7 +71,8 @@ class OtpService
      */
     public function verifyOtp(User $user, string $code): bool
     {
-        $otp = Otp::where('user_id', $user->id)
+
+        $otp = $user->otps()
             ->where('code', $code)
             ->where('sent', true)
             ->latest()
@@ -127,38 +135,13 @@ class OtpService
      * @param Otp $otp
      * @return bool
      */
-    public function sendOtp(Otp $otp): bool
+    public function sendOtp(string $mobile,string $code): bool
     {
         // Mock implementation - replace with actual SMS/Email service
         // Example: Twilio, Nexmo, AWS SNS, etc.
 
-        $user = $otp->user;
-        $code = $otp->code;
-
-        // Check latest OTP for this user (excluding the current one)
-        $latest = Otp::where('user_id', $user->id)
-            ->where('id', '!=', $otp->id)
-            ->latest()
-            ->first();
-
-        if ($latest) {
-            if ($latest->isExpired()) {
-                // Soft delete (delete() will perform a soft delete if the model uses SoftDeletes)
-                $latest->delete();
-            } else {
-                // Update the existing non-expired OTP with the new code/expiry and reuse it
-                $latest->code = $code;
-                $latest->expires_at = $otp->expires_at ?? Carbon::now()->addMinutes(10);
-                $latest->sent = false;
-                $latest->save();
-
-                // Use the updated record as the OTP to send
-                $otp = $latest;
-            }
-        }
-
         // Log the OTP for development
-        Log::info("OTP Code for user {$user->id}: {$otp->code}");
+        Log::info("OTP Code for user {$mobile}: {$code}");
 
         // TODO: Implement actual SMS/Email sending
         // Example:
@@ -168,8 +151,6 @@ class OtpService
 
         // Simulate successful send and mark as sent
         $sent = true;
-
-
 
         return $sent;
     }

@@ -1,0 +1,15 @@
+meta {
+  name: auto-role-assign
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{BASE_URL}}/games/2/auto-role-assign
+  body: json
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+}

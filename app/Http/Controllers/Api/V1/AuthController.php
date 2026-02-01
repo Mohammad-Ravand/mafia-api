@@ -58,10 +58,8 @@ class AuthController extends Controller
         if (!$user) {
             return api_error('User not found',  404);
         }
-
         $optService = new OtpService();
         $opt = $optService->createOtp($user);
-        SendOtpJob::dispatch($opt);
 
         return api_success([],'OTP sent successfully');
     }

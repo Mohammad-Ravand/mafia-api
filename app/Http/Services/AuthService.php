@@ -76,7 +76,7 @@ class AuthService
         $user->update(['active' => true]);
 
         // Delete the used OTP
-        Otp::where('user_id', $user->id)
+        $user->otps()
             ->where('code', $code)
             ->delete();
 

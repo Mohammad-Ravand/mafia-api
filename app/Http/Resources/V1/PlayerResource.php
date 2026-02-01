@@ -17,10 +17,11 @@ class PlayerResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'game_id' => $this->game_id,
-            'user_id' => $this->user_id,
-            'role_id' => $this->role_id,
             'is_alive' => $this->is_alive,
+            'type' => [
+                'value'=> $this->type->value,
+                'label' => $this->type->label()
+            ],
             'game' => new GameResource($this->whenLoaded('game')),
             'user' => $this->whenLoaded('user', fn () => [
                 'id' => $this->user->id,

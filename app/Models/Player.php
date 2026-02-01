@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PlayerStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,6 +22,7 @@ class Player extends Model
         'user_id',
         'role_id',
         'is_alive',
+        'status',
     ];
 
     /**
@@ -30,6 +32,7 @@ class Player extends Model
      */
     protected $casts = [
         'is_alive' => 'boolean',
+        'status' => PlayerStatus::class,
     ];
 
     /**

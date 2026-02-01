@@ -74,6 +74,30 @@ class Game extends Model
      */
     public function creator()
     {
-        return $this->belongsTo(\App\Models\Admin::class, 'creator_id');
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    /**
+     * Get the scenario for the game.
+     */
+    public function scenario()
+    {
+        return $this->belongsTo(Scenario::class);
+    }
+
+    /**
+     * Get the players for the game.
+     */
+    public function players()
+    {
+        return $this->hasMany(Player::class);
+    }
+
+    /**
+     * Get the turns for the game.
+     */
+    public function gameTurns()
+    {
+        return $this->hasMany(GameTurn::class);
     }
 }

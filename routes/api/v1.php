@@ -15,13 +15,20 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [GameController::class, 'show']);
         Route::put('/{id}', [GameController::class, 'update']);
         Route::delete('/{id}', [GameController::class, 'destroy']);
+        Route::post('/{game}/auto-role-assign', [PlayerController::class, 'autoRoleAssigning']);
+
+        Route::post('{game}/start',[GameController::class, 'start']);
+        Route::prefix('{game}/players')->group(function () {
+            Route::get('/', [PlayerController::class, 'index']);
+            Route::get('{player}', [PlayerController::class, 'show']);
+        });
     });
+
+
 
     // Player routes
     Route::prefix('players')->group(function () {
-        Route::get('/', [PlayerController::class, 'index']);
         Route::post('/', [PlayerController::class, 'store']);
-        Route::get('/{id}', [PlayerController::class, 'show']);
         Route::put('/{id}', [PlayerController::class, 'update']);
         Route::delete('/{id}', [PlayerController::class, 'destroy']);
     });

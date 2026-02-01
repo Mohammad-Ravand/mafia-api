@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Otp extends Model
@@ -17,9 +18,11 @@ class Otp extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'user_id',
+        'userable_type',
+        'userable_id',
         'code',
         'sent',
+        'mobile',
         'expires_at',
     ];
 
@@ -33,12 +36,9 @@ class Otp extends Model
         'expires_at' => 'datetime',
     ];
 
-    /**
-     * Get the user that owns the OTP.
-     */
-    public function user(): BelongsTo
+    public function userable(): MorphTo
     {
-        return $this->belongsTo(User::class);
+        return $this->morphTo();
     }
 
     /**

@@ -55,9 +55,7 @@ class GameController extends Controller
 
         $game = $this->gameService->createGame($data);
 
-        return api_success([
-            'game' => new GameResource($game),
-        ],'Game created successfully', 201);
+        return api_success([],'Game created successfully', 201);
     }
 
     /**

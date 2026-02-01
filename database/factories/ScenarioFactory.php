@@ -17,7 +17,8 @@ class ScenarioFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => fake()->words(3, true),
+            'active' => fake()->boolean(80), // 80% chance of being active
         ];
     }
 }

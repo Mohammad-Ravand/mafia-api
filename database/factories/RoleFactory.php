@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\RoleType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -17,7 +18,9 @@ class RoleFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => fake()->jobTitle(),
+            'type' => fake()->randomElement([RoleType::CITIZEN->value, RoleType::MAFIA->value]),
+            'active' => fake()->boolean(80), // 80% chance of being active
         ];
     }
 }

@@ -13,15 +13,21 @@ return new class extends Migration
     {
         Schema::create('otps', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->string('code', 6);
+
+            // Polymorphic relation
+            $table->unsignedBigInteger('userable_id')->nullable();
+            $table->string('userable_type')->nullable();
+
+            $table->string('mobile')->nullable();
+            $table->integer('code');
+
             $table->boolean('sent')->default(false);
             $table->timestamp('expires_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
 
             // Index for faster queries
-            $table->index(['user_id', 'code']);
+            $table->index(['code']);
             $table->index('sent');
         });
     }

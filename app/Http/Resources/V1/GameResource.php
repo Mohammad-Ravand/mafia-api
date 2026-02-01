@@ -24,6 +24,7 @@ class GameResource extends JsonResource
                 'value' => $this->status,
                 'label' => $this->status->label(),
             ],
+            'players' => PlayerResource::collection($this->whenLoaded('players')),
             'turn_time' => $this->turn_time,
             'player_count' => $this->player_count,
             'citizen_count' => $this->citizen_count,

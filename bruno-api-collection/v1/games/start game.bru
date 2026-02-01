@@ -1,0 +1,15 @@
+meta {
+  name: start game
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{BASE_URL}}/games/1/start
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+}

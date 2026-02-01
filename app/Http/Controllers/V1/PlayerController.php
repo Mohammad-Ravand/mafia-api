@@ -8,6 +8,7 @@ use App\Http\Requests\V1\UpdatePlayerRequest;
 use App\Http\Resources\V1\PlayerCollection;
 use App\Http\Resources\V1\PlayerResource;
 use App\Http\Services\PlayerService;
+use App\Models\Game;
 
 class PlayerController extends Controller
 {
@@ -21,9 +22,9 @@ class PlayerController extends Controller
     /**
      * Display a listing of the players.
      */
-    public function index()
+    public function index(Game $game)
     {
-        $players = $this->playerService->getAllPlayers(request('page', 15));
+        $players = $this->playerService->getAllPlayers($game,request('page', 15));
 
         return api_success(new PlayerCollection($players));
     }
@@ -31,9 +32,9 @@ class PlayerController extends Controller
     /**
      * Display the specified player.
      */
-    public function show(int $id)
+    public function show(Game $game,int $id)
     {
-        $player = $this->playerService->getPlayerById($id);
+        $player = $this->playerService->getPlayerById($game,$id);
 
         if (! $player) {
             return api_error('Player not found', 'PLAYER_NOT_FOUND', 404);
@@ -57,10 +58,7 @@ class PlayerController extends Controller
             $data['role_id'] ?? null
         );
 
-        return api_success([
-            'players' => PlayerResource::collection($players),
-            'count' => $players->count(),
-        ], 'Players created successfully', 201);
+        return api_success([], 'Players created successfully', 201);
     }
 
     /**
@@ -95,5 +93,19 @@ class PlayerController extends Controller
         $this->playerService->deletePlayer($player);
 
         return api_success([], 'Player deleted successfully');
+    }
+
+    /**
+     * Auto assign roles to all players in a game
+     */
+    public function autoRoleAssigning(int $game)
+    {
+        try {
+            $result = $this->playerService->autoAssignRoles($game);
+
+            return api_success($result, 'Roles assigned successfully');
+        } catch (\Exception $e) {
+            return api_error($e->getMessage(), 'AUTO_ASSIGN_FAILED', 400);
+        }
     }
 }

@@ -21,6 +21,7 @@ class Role extends Model
         'name',
         'type',
         'active',
+        'has_action',
     ];
 
     /**
@@ -30,6 +31,7 @@ class Role extends Model
      */
     protected $casts = [
         'active' => 'boolean',
+        'has_action' => 'boolean',
         'type' => RoleType::class,
     ];
 
