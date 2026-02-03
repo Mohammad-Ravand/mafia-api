@@ -17,7 +17,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{id}', [GameController::class, 'destroy']);
         Route::post('/{game}/auto-role-assign', [PlayerController::class, 'autoRoleAssigning']);
 
-        Route::post('{game}/start',[GameController::class, 'start']);
+        Route::post('/{game}/actions', [GameController::class, 'storeAction']);
         Route::prefix('{game}/players')->group(function () {
             Route::get('/', [PlayerController::class, 'index']);
             Route::get('{player}', [PlayerController::class, 'show']);
