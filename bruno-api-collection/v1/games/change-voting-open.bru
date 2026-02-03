@@ -1,0 +1,22 @@
+meta {
+  name: change-voting-open
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{BASE_URL}}/games/1/change-voting-open
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "voting_open":true
+  }
+  
+}
+
+settings {
+  encodeUrl: true
+}
