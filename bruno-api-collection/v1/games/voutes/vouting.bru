@@ -1,0 +1,22 @@
+meta {
+  name: vouting
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{BASE_URL}}/games/1/voutes
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "voted_id":"2",
+    "vote":"is mafia"
+  }
+}
+
+settings {
+  encodeUrl: true
+}
