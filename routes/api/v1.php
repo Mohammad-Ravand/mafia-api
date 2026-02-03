@@ -19,6 +19,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{id}', [GameController::class, 'destroy']);
         Route::post('/{game}/auto-role-assign', [PlayerController::class, 'autoRoleAssigning']);
 
+        Route::post('/start',[GameController::class, 'start']);
+        Route::post('/{game}/change-voting-open', [GameController::class, 'changeVotingOpen']);
+        Route::post('/{game}/change-game-turn', [GameController::class, 'changeGameTurn']);
         Route::post('/{game}/actions', [GameController::class, 'storeAction']);
         Route::prefix('{game}/players')->group(function () {
             Route::get('/', [PlayerController::class, 'index']);
@@ -30,6 +33,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/report',[VoteController::class,'report']);
         });
     });
+
 
 
 
