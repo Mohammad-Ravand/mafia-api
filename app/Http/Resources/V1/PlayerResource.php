@@ -18,9 +18,9 @@ class PlayerResource extends JsonResource
         return [
             'id' => $this->id,
             'is_alive' => $this->is_alive,
-            'type' => [
-                'value'=> $this->type->value,
-                'label' => $this->type->label()
+            'statis' => [
+                'value'=> $this->status,
+                'label' => $this->status->label()
             ],
             'game' => new GameResource($this->whenLoaded('game')),
             'user' => $this->whenLoaded('user', fn () => [

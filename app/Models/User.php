@@ -70,4 +70,20 @@ class User extends Authenticatable
     {
         return $this->morphMany(Otp::class, 'userable');
     }
+
+    /**
+     * Get the games created by the user.
+     */
+    public function games(): HasMany
+    {
+        return $this->hasMany(Game::class, 'creator_id');
+    }
+
+    /**
+     * Get the player records for the user.
+     */
+    public function players(): HasMany
+    {
+        return $this->hasMany(Player::class);
+    }
 }
