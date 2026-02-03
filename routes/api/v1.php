@@ -3,6 +3,8 @@
 use App\Http\Controllers\V1\GameController;
 use App\Http\Controllers\V1\PlayerController;
 use App\Http\Controllers\V1\ScenarioController;
+use App\Http\Controllers\V1\VoteController;
+use App\Models\Vote;
 use Illuminate\Support\Facades\Route;
 
 // Protected routes - require authentication
@@ -21,6 +23,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::prefix('{game}/players')->group(function () {
             Route::get('/', [PlayerController::class, 'index']);
             Route::get('{player}', [PlayerController::class, 'show']);
+        });
+
+        Route::prefix('/{game}/voutes')->group(function(){
+            Route::post('/',[VoteController::class,'store']);
+            Route::get('/report',[VoteController::class,'report']);
         });
     });
 

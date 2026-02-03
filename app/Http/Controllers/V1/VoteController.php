@@ -3,48 +3,53 @@
 namespace App\Http\Controllers\V1;
 
 use App\Http\Controllers\Controller;
-use App\Models\Vote;
-use Illuminate\Http\Request;
+use App\Http\Requests\V1\StoreVoteRequest;
+use App\Http\Resources\V1\VoteResource;
+use App\Http\Services\VoteService;
+use App\Models\Game;
 
 class VoteController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    protected VoteService $voteService;
+
+    public function __construct(VoteService $voteService)
     {
-        //
+        $this->voteService = $voteService;
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created vote.
      */
-    public function store(Request $request)
+    public function store(StoreVoteRequest $request,Game $game)
     {
-        //
+        try {
+            $data = $request->validated();
+            $userId = auth()->user()->id;
+
+            $vote = $this->voteService->createVote($data, $userId,$game);
+
+            // Load relationships
+            $vote->load(['game', 'gameTurn', 'voter', 'voted']);
+
+            return api_success([
+                'vote' => new VoteResource($vote),
+            ], 'Vote created successfully', 201);
+        } catch (\Exception $e) {
+            return api_error($e->getMessage(), 'VOTE_ERROR', 400);
+        }
     }
 
     /**
-     * Display the specified resource.
+     * Get voting report for current game turn.
      */
-    public function show(Vote $vote)
+    public function report(Game $game)
     {
-        //
-    }
+        try {
+            $report = $this->voteService->getVotingReport($game);
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Vote $vote)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Vote $vote)
-    {
-        //
+            return api_success($report, 'Voting report retrieved successfully');
+        } catch (\Exception $e) {
+            return api_error($e->getMessage(), 'VOTING_REPORT_ERROR', 400);
+        }
     }
 }
