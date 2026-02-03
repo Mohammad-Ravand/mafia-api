@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\GameStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Game extends Model
 {
@@ -70,9 +72,9 @@ class Game extends Model
     }
 
     /**
-     * Get the creator (admin) of the game.
+     * Get the creator (user) of the game.
      */
-    public function creator()
+    public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creator_id');
     }
@@ -80,7 +82,7 @@ class Game extends Model
     /**
      * Get the scenario for the game.
      */
-    public function scenario()
+    public function scenario(): BelongsTo
     {
         return $this->belongsTo(Scenario::class);
     }
@@ -88,7 +90,7 @@ class Game extends Model
     /**
      * Get the players for the game.
      */
-    public function players()
+    public function players(): HasMany
     {
         return $this->hasMany(Player::class);
     }
@@ -96,7 +98,7 @@ class Game extends Model
     /**
      * Get the turns for the game.
      */
-    public function gameTurns()
+    public function gameTurns(): HasMany
     {
         return $this->hasMany(GameTurn::class);
     }
