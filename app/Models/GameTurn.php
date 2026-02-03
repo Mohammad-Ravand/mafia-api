@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\TurnType;
+use App\Enums\GameTurnType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,7 +33,7 @@ class GameTurn extends Model
      * @var array<string, string>
      */
     protected $casts = [
-        'type' => TurnType::class,
+        'type' => GameTurnType::class,
         'player_count' => 'integer',
         'total_time' => 'integer',
         'voting_open' => 'boolean',

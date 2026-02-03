@@ -2,13 +2,13 @@
 
 namespace App\Enums;
 
-enum TurnType: int
+enum GameTurnType: int
 {
     case DAY = 1;
     case NIGHT = 2;
 
     /**
-     * Get the label for the turn type.
+     * Get the label for the game turn type.
      */
     public function label(): string
     {
@@ -19,7 +19,7 @@ enum TurnType: int
     }
 
     /**
-     * Get the English label for the turn type.
+     * Get the English label for the game turn type.
      */
     public function englishLabel(): string
     {
@@ -30,7 +30,7 @@ enum TurnType: int
     }
 
     /**
-     * Get all turn types as an array.
+     * Get all game turn types as an array.
      *
      * @return array<int, string>
      */
@@ -43,7 +43,7 @@ enum TurnType: int
     }
 
     /**
-     * Get all turn types for select options.
+     * Get all game turn types for select options.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -80,7 +80,7 @@ enum TurnType: int
     }
 
     /**
-     * Try to get a TurnType from a value.
+     * Try to get a GameTurnType from a value.
      */
     public static function tryFromValue(?int $value): ?self
     {

@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Enums\TurnType;
+use App\Enums\GameTurnType;
 use App\Models\Game;
 use App\Models\GameTurn;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -32,7 +32,7 @@ class GameTurnFactory extends Factory
 
         return [
             'game_id' => Game::factory(),
-            'type' => $this->faker->randomElement([TurnType::DAY, TurnType::NIGHT]),
+            'type' => $this->faker->randomElement([GameTurnType::DAY, GameTurnType::NIGHT]),
             'player_count' => $playerCount,
             'total_time' => $this->faker->randomElement([30, 60, 90, 120, 180]),
             'voting_open' => $this->faker->boolean(),
@@ -47,7 +47,7 @@ class GameTurnFactory extends Factory
     public function day(): static
     {
         return $this->state(fn (array $attributes) => [
-            'type' => TurnType::DAY,
+            'type' => GameTurnType::DAY,
         ]);
     }
 
@@ -57,7 +57,7 @@ class GameTurnFactory extends Factory
     public function night(): static
     {
         return $this->state(fn (array $attributes) => [
-            'type' => TurnType::NIGHT,
+            'type' => GameTurnType::NIGHT,
         ]);
     }
 
