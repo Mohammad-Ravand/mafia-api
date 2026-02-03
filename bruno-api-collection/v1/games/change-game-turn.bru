@@ -1,0 +1,22 @@
+meta {
+  name: change-game-turn
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{BASE_URL}}/games/1/change-game-turn
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "type":"day"
+  }
+  
+}
+
+settings {
+  encodeUrl: true
+}
