@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\V1;
 
+use App\Http\Requests\V1\AcceptJoinToGameRequest;
 use App\Http\Requests\V1\RequestToJoinRequest;
 use App\Http\Resources\V1\GameCollection;
 use App\Http\Resources\V1\UserCollection;
@@ -30,8 +31,21 @@ class UsersController
         $validatedData = $request->validated();
         $code = $validatedData['code'];
         $userId = $request->user()->id;
-        $result = $userService->requestToJoin($code,$userId);
-        if(!$result){
+        $player = $userService->requestToJoin($code,$userId);
+        if(!$player){
+            return api_error('faild request to join');
+        }
+        return api_success([]);
+    }
+
+    public function acceptJoinToGame(AcceptJoinToGameRequest $request, UserService $userService){
+        $validatedData = $request->validated();
+
+        $gameId = $validatedData['game_id'];
+        $userId = $request->user()->id;
+
+        $player = $userService->acceptJoinToGame($gameId,$userId);
+        if(!$player){
             return api_error('faild request to join');
         }
         return api_success([]);

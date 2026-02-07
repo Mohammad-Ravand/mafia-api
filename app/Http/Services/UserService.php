@@ -28,14 +28,26 @@ class UserService
     public function requestToJoin(string $code,int $userId){
         $game = Game::where('code',$code)->first();
 
+        $player = $game->players()->firstOrCreate(
+            ['user_id' => $userId], // lookup
+            [
+                'role_id'  => null,
+                'is_alive' => true,
+                'status'   => PlayerStatus::PENDING->value, // ✅ enum value
+            ]
+        );
+
+        return $player;
+    }
+
+    public function acceptJoinToGame(int $gameId,int $userId){
+        $game = Game::find($gameId);
+
         //create player for this game
-        $game->players()->findOrNew([
-            'user_id'=> $userId,
-            'role_id'=>null,
-            'is_alive'=>true,
-            'status'=> PlayerStatus::PENDING
+        $player = $game->players()->where('user_id',$userId)->update([
+            'status'=> PlayerStatus::CONFIRMED
         ]);
 
-        return true;
+        return $player;
     }
 }
