@@ -1,0 +1,19 @@
+meta {
+  name: search player
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{BASE_URL}}/users?search=09333884830
+  body: json
+  auth: inherit
+}
+
+params:query {
+  search: 09333884830
+}
+
+settings {
+  encodeUrl: true
+}
