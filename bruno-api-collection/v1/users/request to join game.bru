@@ -1,0 +1,21 @@
+meta {
+  name: request to join game
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/users/request-to-join
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "code":"MMF-2030"
+  }
+}
+
+settings {
+  encodeUrl: true
+}
