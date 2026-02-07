@@ -19,7 +19,7 @@ class GameService
      */
     public function getAllGames(int $perPage = 15)
     {
-        return Game::with('players')->latest('id')
+        return Game::with('players','scenario')->latest('id')
             ->paginate($perPage);
     }
 
