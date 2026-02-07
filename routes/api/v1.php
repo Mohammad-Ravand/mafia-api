@@ -52,6 +52,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::prefix('users')->group(function(){
         Route::get('/',[UsersController::class,'index']);
+        Route::get('/active-games',[UsersController::class,'activeGames']);
+        Route::post('/request-to-join',[UsersController::class,'requestToJoin']);
     });
 
 });
