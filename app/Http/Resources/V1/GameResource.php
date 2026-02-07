@@ -17,7 +17,7 @@ class GameResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'scenario_id' => $this->scenario_id,
+            'scenario' => ScenarioResource::make($this->whenLoaded('scenario')),
             'name' => $this->name,
             'code' => $this->code,
             'status' => [
