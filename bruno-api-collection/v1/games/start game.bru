@@ -1,11 +1,11 @@
 meta {
   name: start game
   type: http
-  seq: 8
+  seq: 11
 }
 
-get {
-  url: {{BASE_URL}}/games/1/start
+post {
+  url: {{BASE_URL}}/games/start
   body: none
   auth: inherit
 }
