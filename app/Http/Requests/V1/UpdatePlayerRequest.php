@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\V1;
 
+use App\Enums\PlayerStatus;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\Validator;
 
 class UpdatePlayerRequest extends FormRequest
@@ -23,10 +25,7 @@ class UpdatePlayerRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'game_id' => ['sometimes', 'exists:games,id'],
-            'user_id' => ['sometimes', 'exists:users,id'],
-            'role_id' => ['sometimes', 'nullable', 'exists:roles,id'],
-            'is_alive' => ['sometimes', 'boolean'],
+            'status' => ['required', new Enum(PlayerStatus::class)],
         ];
     }
 
