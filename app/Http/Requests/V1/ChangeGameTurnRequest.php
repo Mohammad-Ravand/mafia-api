@@ -22,7 +22,7 @@ class ChangeGameTurnRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['required', 'string', 'in:day,night'],
+
         ];
     }
 
@@ -34,9 +34,7 @@ class ChangeGameTurnRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'type.required' => 'Turn type is required',
-            'type.string' => 'Turn type must be a string',
-            'type.in' => 'Turn type must be either "day" or "night"',
+
         ];
     }
 }
