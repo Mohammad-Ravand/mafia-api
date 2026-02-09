@@ -1,0 +1,20 @@
+meta {
+  name: report-action
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/games/1/actions-report?game_turn_id=72
+  body: json
+  auth: inherit
+}
+
+params:query {
+  game_turn_id: 72
+  ~include_statistics: true
+}
+
+settings {
+  encodeUrl: true
+}
