@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\V1;
 
+use App\Enums\PlayerStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\V1\StorePlayerRequest;
 use App\Http\Requests\V1\UpdatePlayerRequest;
@@ -9,6 +10,7 @@ use App\Http\Resources\V1\PlayerCollection;
 use App\Http\Resources\V1\PlayerResource;
 use App\Http\Services\PlayerService;
 use App\Models\Game;
+use App\Models\Player;
 
 class PlayerController extends Controller
 {
@@ -64,15 +66,13 @@ class PlayerController extends Controller
     /**
      * Update the specified player.
      */
-    public function update(UpdatePlayerRequest $request, int $id)
+    public function update(UpdatePlayerRequest $request, Game $game, Player $player)
     {
-        $player = $this->playerService->getPlayerById($id);
-
-        if (! $player) {
-            return api_error('Player not found', 'PLAYER_NOT_FOUND', 404);
-        }
-
-        $this->playerService->updatePlayer($player, $request->validated());
+        $requestData = $request->validated();
+        $status= $requestData['status'] ? (int)$requestData['status'] : null;
+        $enumStatus = $status ? PlayerStatus::tryFrom($status) : null;
+        //TODO doing something
+        $this->playerService->updatePlayer($game, $player,$enumStatus);
 
         return api_success([
             'player' => new PlayerResource($player->fresh()),

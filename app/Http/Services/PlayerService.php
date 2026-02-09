@@ -2,6 +2,7 @@
 
 namespace App\Http\Services;
 
+use App\Enums\PlayerStatus;
 use App\Models\Game;
 use App\Models\Player;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -97,9 +98,13 @@ class PlayerService
      * @param array $data
      * @return bool
      */
-    public function updatePlayer(Player $player, array $data): bool
+    public function updatePlayer(Game $game, Player $player, PlayerStatus $status): bool
     {
-        return $player->update($data);
+        $result = $game->players()->update([
+            'status'=>$status->value
+        ]);
+
+        return $result;
     }
 
     /**
@@ -134,7 +139,7 @@ class PlayerService
         }
 
         // Get all players without roles in this game
-        $players = Player::where('game_id', $gameId)
+        $players = Player::where('game_id', $gameId)->with('role')
             ->whereNull('role_id')
             ->get();
 
@@ -215,6 +220,7 @@ class PlayerService
         }
 
         return [
+            'players'=>$players->refresh(),
             'total_assigned' => count($assignedPlayers),
             'mafia_assigned' => $mafiaCount,
             'citizen_assigned' => $citizenCount,

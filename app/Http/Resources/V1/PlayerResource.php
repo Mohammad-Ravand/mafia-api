@@ -18,7 +18,7 @@ class PlayerResource extends JsonResource
         return [
             'id' => $this->id,
             'is_alive' => $this->is_alive,
-            'statis' => [
+            'status' => [
                 'value'=> $this->status,
                 'label' => $this->status->label()
             ],
