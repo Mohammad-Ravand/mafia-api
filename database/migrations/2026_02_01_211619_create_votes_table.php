@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('game_turn_id')->constrained('game_turns')->onDelete('cascade');
             $table->foreignId('voter_id')->constrained('players')->onDelete('cascade');
             $table->foreignId('voted_id')->constrained('players')->onDelete('cascade');
-            $table->string('vote');
+            $table->tinyInteger('type')->comment('1 -> defending, 2-> final');
             $table->boolean('is_accepted')->default(false);
             $table->timestamps();
         });
