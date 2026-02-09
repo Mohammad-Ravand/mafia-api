@@ -21,28 +21,30 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::post('/start',[GameController::class, 'start']);
         Route::post('/{game}/change-voting-open', [GameController::class, 'changeVotingOpen']);
-        Route::post('/{game}/change-game-turn', [GameController::class, 'changeGameTurn']);
-        Route::post('/{game}/actions', [GameController::class, 'storeAction']);
+        Route::post('/{game}/add-game-turn', [GameController::class, 'addGameTurn']);
+        Route::post('/{game}/night-action', [GameController::class, 'storeAction']);
+        Route::get('/{game}/actions-report', [GameController::class, 'getActionReport']);
         Route::prefix('{game}/players')->group(function () {
             Route::get('/', [PlayerController::class, 'index']);
             Route::get('{player}', [PlayerController::class, 'show']);
+            Route::put('{player}', [PlayerController::class, 'update']);
         });
 
         Route::prefix('/{game}/voutes')->group(function(){
             Route::post('/',[VoteController::class,'store']);
             Route::get('/report',[VoteController::class,'report']);
         });
+
+        // Player routes
+        Route::prefix('players')->group(function () {
+            Route::post('/', [PlayerController::class, 'store']);
+            Route::delete('/{id}', [PlayerController::class, 'destroy']);
+        });
     });
 
 
 
 
-    // Player routes
-    Route::prefix('players')->group(function () {
-        Route::post('/', [PlayerController::class, 'store']);
-        Route::put('/{id}', [PlayerController::class, 'update']);
-        Route::delete('/{id}', [PlayerController::class, 'destroy']);
-    });
 
     // Scenario routes
     Route::prefix('scenarios')->group(function () {

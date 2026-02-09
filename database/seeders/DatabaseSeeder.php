@@ -18,8 +18,13 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
         $this->call([
             AdminSeeder::class,
+            UserSeeder::class,
             RoleSeeder::class,
             ScenarioSeeder::class,
+            RoleSenarioSeeder::class,
+            GameSeeder::class,
+            GameTurnSeeder::class,
+            PlayerSeeder::class,
         ]);
     }
 }

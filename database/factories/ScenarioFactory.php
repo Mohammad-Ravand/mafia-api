@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Scenario;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -9,6 +10,9 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class ScenarioFactory extends Factory
 {
+    protected $model = Scenario::class;
+
+    protected static $counter = 1;
     /**
      * Define the model's default state.
      *
@@ -17,8 +21,8 @@ class ScenarioFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->words(3, true),
-            'active' => fake()->boolean(80), // 80% chance of being active
+            'name' => 'scenario_' . self::$counter++,
+            'active' => fake()->boolean(90), // 80% chance of being active
         ];
     }
 }
