@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\V1;
 
+use App\Enums\VoteType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
 
 class StoreVoteRequest extends FormRequest
 {
@@ -27,7 +29,7 @@ class StoreVoteRequest extends FormRequest
                 'required',
                 'exists:players,id',
             ],
-            'vote' => ['required', 'string', 'max:255'],
+            'type' => ['required', new Enum(VoteType::class)],
         ];
     }
 

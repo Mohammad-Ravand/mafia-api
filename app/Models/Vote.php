@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\VoteType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,8 +22,13 @@ class Vote extends Model
         'game_turn_id',
         'voter_id',
         'voted_id',
-        'vote',
+        'type',
         'is_accepted'
+    ];
+
+    protected $casts = [
+        'type' => VoteType::class,
+        'is_accepted'=> 'boolean'
     ];
 
     /**

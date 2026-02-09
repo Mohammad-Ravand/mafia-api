@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\V1;
 
+use App\Enums\VoteType;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\V1\GetVotesRequest;
 use App\Http\Requests\V1\StoreVoteRequest;
 use App\Http\Resources\V1\VoteResource;
 use App\Http\Services\VoteService;
@@ -24,7 +26,7 @@ class VoteController extends Controller
     {
         try {
             $data = $request->validated();
-            $userId = auth()->user()->id;
+            $userId = auth()->id;
 
             $vote = $this->voteService->createVote($data, $userId,$game);
 
@@ -42,10 +44,11 @@ class VoteController extends Controller
     /**
      * Get voting report for current game turn.
      */
-    public function report(Game $game)
+    public function report(GetVotesRequest $request,Game $game)
     {
         try {
-            $report = $this->voteService->getVotingReport($game);
+            $data = $request->validated();
+            $report = $this->voteService->getVotingReport($game,$data);
 
             return api_success($report, 'Voting report retrieved successfully');
         } catch (\Exception $e) {

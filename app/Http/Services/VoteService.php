@@ -3,6 +3,7 @@
 namespace App\Http\Services;
 
 use App\Enums\RoleType;
+use App\Enums\VoteType;
 use App\Models\Game;
 use App\Models\GameTurn;
 use App\Models\Player;
@@ -75,6 +76,7 @@ class VoteService
             ->where('voter_id', $voter->id)
             ->first();
 
+        // check the type of the vote
         if ($existingVote) {
             throw new \Exception('You have already voted in this game turn.');
         }
@@ -85,7 +87,7 @@ class VoteService
             'game_turn_id' => $gameTurn->id,
             'voter_id' => $voter->id,
             'voted_id' => $voted->id,
-            'vote' => $data['vote'],
+            'type' => $data['type'],
         ]);
     }
 
@@ -122,8 +124,10 @@ class VoteService
      * @return array
      * @throws \Exception
      */
-    public function getVotingReport(Game $game): array
+    public function getVotingReport(Game $game,array $data): array
     {
+        $voteType = VoteType::from((int)$data['type']);
+
         // Get the current game turn
         $gameTurn = $game->gameTurns()->latest('id')->first();
 
@@ -132,7 +136,9 @@ class VoteService
         }
 
         // Get all votes for this game turn
+        // filter votes based on the type we get
         $votes = Vote::where('game_id', $game->id)
+            ->where('type',$voteType)
             ->where('game_turn_id', $gameTurn->id)
             ->with(['voter', 'voted', 'voted.role'])
             ->get();
@@ -213,7 +219,7 @@ class VoteService
     {
         // Get current alive players
         $alivePlayers = $game->players()->where('is_alive', true)->count();
-        
+
         // Get alive citizens
         $aliveCitizens = $game->players()
             ->where('is_alive', true)
@@ -221,7 +227,7 @@ class VoteService
                 $query->where('type', RoleType::CITIZEN->value);
             })
             ->count();
-        
+
         // Get alive mafia
         $aliveMafia = $game->players()
             ->where('is_alive', true)
