@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Models\Action;
+use App\Models\NightAction;
 use Illuminate\Http\Request;
 
 class ActionController extends Controller
@@ -27,7 +27,7 @@ class ActionController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Action $action)
+    public function show(NightAction $action)
     {
         //
     }
@@ -35,7 +35,7 @@ class ActionController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Action $action)
+    public function update(Request $request, NightAction $action)
     {
         //
     }
@@ -43,7 +43,7 @@ class ActionController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Action $action)
+    public function destroy(NightAction $action)
     {
         //
     }

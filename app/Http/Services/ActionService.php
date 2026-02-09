@@ -4,7 +4,7 @@ namespace App\Http\Services;
 
 use App\Enums\NightActionType;
 use App\Enums\RoleType;
-use App\Models\Action;
+use App\Models\NightAction;
 use App\Models\Game;
 use App\Models\GameTurn;
 use App\Models\Player;
@@ -17,10 +17,10 @@ class ActionService
      * @param Game $game
      * @param array $data
      * @param int $userId
-     * @return Action
+     * @return NightAction
      * @throws \Exception
      */
-    public function createGameAction(Game $game, array $data, int $userId): Action
+    public function createGameAction(Game $game, array $data, int $userId): NightAction
     {
         // Get the player (actor) for the authenticated user
         $actor = Player::where('game_id', $game->id)
@@ -49,8 +49,13 @@ class ActionService
             throw new \Exception('No game turn found for this game.');
         }
 
+        // Check if it's a night turn (night action only allowed during night)
+        if ($gameTurn->type->isDay()) {
+            throw new \Exception('Night Action is only allowed during night turns.');
+        }
+
         // Check if actor has already performed an action in this turn
-        $existingAction = Action::where('game_id', $game->id)
+        $existingAction = NightAction::where('game_id', $game->id)
             ->where('game_turn_id', $gameTurn->id)
             ->where('player_id', $actor->id)
             ->first();
@@ -59,12 +64,8 @@ class ActionService
             throw new \Exception('You have already performed an action in this turn.');
         }
 
-        // Convert string type to enum
-        $actionType = match ($data['type']) {
-            'kill' => NightActionType::KILL,
-            'save' => NightActionType::SAVE,
-            default => throw new \Exception('Invalid action type. Must be "kill" or "save".'),
-        };
+        // Convert int type to enum
+        $actionType = NightActionType::from((int)$data['type']);
 
         // Get the target player
         $targetPlayer = Player::where('id', $data['target_id'])
@@ -95,7 +96,7 @@ class ActionService
         }
 
         // Create the action
-        $action = Action::create([
+        $action = NightAction::create([
             'game_id' => $game->id,
             'game_turn_id' => $gameTurn->id,
             'player_id' => $actor->id,
@@ -103,7 +104,8 @@ class ActionService
             'type' => $actionType,
         ]);
 
-        // Update player status based on action type
+        // move to action report
+        // // Update player status based on action type
         if ($actionType->isKill()) {
             // Kill action: set target to dead
             $targetPlayer->update(['is_alive' => false]);

@@ -5,7 +5,7 @@ namespace Database\Factories;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Action>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\NightAction>
  */
 class ActionFactory extends Factory
 {

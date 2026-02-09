@@ -5,6 +5,7 @@ namespace App\Http\Requests\V1;
 use App\Enums\NightActionType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
 
 class StoreGameActionRequest extends FormRequest
 {
@@ -32,8 +33,7 @@ class StoreGameActionRequest extends FormRequest
         return [
             'type' => [
                 'required',
-                'string',
-                Rule::in($validTypes),
+                new Enum(NightActionType::class)
             ],
             'target_id' => ['required', 'exists:players,id'],
         ];
@@ -47,9 +47,9 @@ class StoreGameActionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'type.required' => 'Action type is required',
-            'type.string' => 'Action type must be a string',
-            'type.in' => 'Action type must be either "kill" or "save"',
+            'type.required' => 'Night Action type is required',
+            'type.string' => 'Night Action type must be a string',
+            'type.in' => 'Night Action type must be either "kill" or "save"',
             'target_id.required' => 'Target player ID is required',
             'target_id.exists' => 'Target player not found',
         ];
