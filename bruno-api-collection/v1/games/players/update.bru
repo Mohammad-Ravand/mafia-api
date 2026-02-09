@@ -1,0 +1,22 @@
+meta {
+  name: update
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{BASE_URL}}/games/1/players/4
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "status":2
+  }
+  
+}
+
+settings {
+  encodeUrl: true
+}

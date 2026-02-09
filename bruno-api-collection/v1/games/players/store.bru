@@ -1,0 +1,21 @@
+meta {
+  name: store
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{BASE_URL}}/games/2/players
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "user_id":1
+  }
+}
+
+settings {
+  encodeUrl: true
+}
