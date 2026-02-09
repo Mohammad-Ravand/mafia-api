@@ -1,0 +1,15 @@
+meta {
+  name: add-game-turn
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{BASE_URL}}/games/1/add-game-turn
+  body: json
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+}
