@@ -5,14 +5,17 @@ namespace App\Http\Controllers\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\V1\ChangeGameTurnRequest;
 use App\Http\Requests\V1\ChangeVotingOpenRequest;
+use App\Http\Requests\V1\GetActionReportRequest;
 use App\Http\Requests\V1\StartGameRequest;
 use App\Http\Requests\V1\StoreGameActionRequest;
 use App\Http\Requests\V1\StoreGameRequest;
 use App\Http\Requests\V1\UpdateGameRequest;
+use App\Http\Resources\V1\ActionReportResource;
 use App\Http\Resources\V1\ActionResource;
 use App\Http\Resources\V1\GameCollection;
 use App\Http\Resources\V1\GameResource;
 use App\Http\Resources\V1\GameTurnResource;
+use App\Http\Services\ActionReportService;
 use App\Http\Services\ActionService;
 use App\Http\Services\GameService;
 use App\Models\Game;
@@ -21,11 +24,16 @@ class GameController extends Controller
 {
     protected GameService $gameService;
     protected ActionService $actionService;
+    protected ActionReportService $actionReportService;
 
-    public function __construct(GameService $gameService, ActionService $actionService)
-    {
+    public function __construct(
+        GameService $gameService,
+        ActionService $actionService,
+        ActionReportService $actionReportService
+    ) {
         $this->gameService = $gameService;
         $this->actionService = $actionService;
+        $this->actionReportService = $actionReportService;
     }
 
     /**
@@ -149,13 +157,13 @@ class GameController extends Controller
     /**
      * Change game turn (day or night).
      */
-    public function changeGameTurn(ChangeGameTurnRequest $request, Game $game)
+    public function addGameTurn(ChangeGameTurnRequest $request, Game $game)
     {
         try {
-            $type = $request->validated()['type'];
+            $data = $request->validated();
             $userId = $request->user()->id;
 
-            $gameTurn = $this->gameService->changeGameTurn($game, $type, $userId);
+            $gameTurn = $this->gameService->addGameTurn($game, $userId);
 
             // Load relationships
             $gameTurn->load('game');
@@ -163,7 +171,7 @@ class GameController extends Controller
             // Reload game with relationships
             $game->load('gameTurns');
 
-            $typeLabel = $type === 'day' ? 'day' : 'night';
+            $typeLabel = $gameTurn->type->label();
 
             return api_success([
                 'game' => new GameResource($game),
@@ -180,6 +188,7 @@ class GameController extends Controller
     public function storeAction(StoreGameActionRequest $request, Game $game)
     {
         try {
+
             $data = $request->validated();
             $userId = $request->user()->id;
 
@@ -190,9 +199,34 @@ class GameController extends Controller
 
             return api_success([
                 'action' => new ActionResource($action),
-            ], 'Action created successfully', 201);
+            ], 'Night Action created successfully', 201);
         } catch (\Exception $e) {
             return api_error($e->getMessage(), 'ACTION_ERROR', 400);
         }
+    }
+
+    /**
+     * Get action report for a specific game.
+     *
+     * Supports filtering by:
+     * - game_turn_id: Filter actions by specific game turn
+     * - type: Filter actions by type (kill, save)
+     * - include_statistics: Include action statistics in response
+     */
+    public function getActionReport(GetActionReportRequest $request, Game $game)
+    {
+        $data = $request->validated();
+
+        $action = $this->actionReportService->getActionReport($game, $data);
+
+        if(!$action){
+            return api_error('Action report not found', 'ACTION_REPORT_NOT_FOUND', 404);
+        }
+
+        $response = [
+            'action' => new ActionReportResource($action),
+        ];
+
+        return api_success($response, 'Actions report retrieved successfully');
     }
 }

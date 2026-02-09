@@ -16,7 +16,7 @@ class GameSeeder extends Seeder
         Game::factory()->count(5)->waiting()->create();
 
         // Create some processing games
-        Game::factory()->count(3)->processing()->create();
+        Game::factory()->count(5)->processing()->create();
 
         // Create some ended games
         Game::factory()->count(7)->ended()->create();

@@ -4,9 +4,11 @@ namespace App\Http\Services;
 
 use App\Enums\GameStatus;
 use App\Enums\GameTurnType;
+use App\Enums\PlayerStatus;
 use App\Enums\RoleType;
 use App\Models\Game;
 use App\Models\GameTurn;
+use Exception;
 use Illuminate\Database\Eloquent\Collection;
 
 class GameService
@@ -82,6 +84,9 @@ class GameService
             throw new \Exception('Game cannot be started. It must be in waiting status.');
         }
 
+        // remove unconfirmed players
+        $game->players()->where('status',PlayerStatus::PENDING)->delete();
+
         // Check if game has players
         $playersCount = $game->players()->count();
         if ($playersCount === 0) {
@@ -98,10 +103,12 @@ class GameService
         $citizenCount = $game->citizen_count;
         $mafiaCount = $game->mafia_count;
 
+        // remove unconfirmed playesrs
+
         // Create the first game turn (night)
         $gameTurn = GameTurn::create([
             'game_id' => $game->id,
-            'type' => GameTurnType::NIGHT,
+            'type' => GameTurnType::DAY,
             'player_count' => $playerCount,
             'total_time' => $game->turn_time,
             'voting_open' => false,
@@ -133,12 +140,24 @@ class GameService
             throw new \Exception('Only the game creator can change voting status.');
         }
 
+        // game has status inprogress
+        if ($game->status !== GameStatus::PROCESSING) {
+            throw new Exception('Game is not in progress.');
+        }
+
         // Get the last game turn
         $gameTurn = $game->gameTurns()->latest('id')->first();
+
 
         if (!$gameTurn) {
             throw new \Exception('No game turn found for this game.');
         }
+
+        // check game turn status is day
+        if ($gameTurn->type !== GameTurnType::DAY) {
+            throw new Exception('Game turn is not day.');
+        }
+
 
         // Update voting open status
         $gameTurn->update([
@@ -157,16 +176,16 @@ class GameService
      * @return GameTurn
      * @throws \Exception
      */
-    public function changeGameTurn(Game $game, string $type, int $userId): GameTurn
+    public function addGameTurn(Game $game, int $userId): GameTurn
     {
+        // check game is in progress
+        if ($game->status !== GameStatus::PROCESSING) {
+            throw new \Exception('Game is not in progress.');
+        }
+
         // Check if user is the game creator
         if ($game->creator_id !== $userId) {
             throw new \Exception('Only the game creator can change the game turn.');
-        }
-
-        // Validate type
-        if (!in_array($type, ['day', 'night'])) {
-            throw new \Exception('Invalid turn type. Must be "day" or "night".');
         }
 
         // Get the last game turn
@@ -180,36 +199,7 @@ class GameService
         $lastGameTurn->refresh();
 
         // Determine the new turn type
-        $newTurnType = $type === 'day' ? GameTurnType::DAY : GameTurnType::NIGHT;
-
-        // Get the current turn type - access the raw attribute and convert to enum
-        $currentTurnTypeRaw = $lastGameTurn->getRawOriginal('type') ?? $lastGameTurn->type->value;
-        $currentTurnType = GameTurnType::tryFrom($currentTurnTypeRaw);
-
-        if (!$currentTurnType) {
-            throw new \Exception('Invalid current turn type in database.');
-        }
-
-        $currentTurnTypeValue = $currentTurnType->value;
-        $newTurnTypeValue = $newTurnType->value;
-
-        // Check if trying to create the same type as the last turn
-        if ($currentTurnTypeValue === $newTurnTypeValue) {
-            $currentTypeLabel = $currentTurnType->englishLabel();
-            throw new \Exception("Cannot create a {$type} turn. The current turn is already {$currentTypeLabel}.");
-        }
-
-        // Validate turn sequence: can only change from night to day, or day to night
-        // Night = 2, Day = 1
-        if ($type === 'day' && $currentTurnTypeValue !== GameTurnType::NIGHT->value) {
-            $currentTypeLabel = $currentTurnType->englishLabel();
-            throw new \Exception("Can only change turn from night to day. Current turn is {$currentTypeLabel}.");
-        }
-
-        if ($type === 'night' && $currentTurnTypeValue !== GameTurnType::DAY->value) {
-            $currentTypeLabel = $currentTurnType->englishLabel();
-            throw new \Exception("Can only change turn from day to night. Current turn is {$currentTypeLabel}.");
-        }
+        $newTurnType = $lastGameTurn->type == GameTurnType::NIGHT ? GameTurnType::DAY : GameTurnType::NIGHT;
 
         // Get current player counts (alive players)
         $alivePlayers = $game->players()->where('is_alive', true)->count();

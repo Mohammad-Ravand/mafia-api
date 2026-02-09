@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\Game;
+use App\Models\Scenario;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -29,7 +31,8 @@ class GameFactory extends Factory
         $citizenCount = $playerCount - $mafiaCount;
 
         return [
-            'creator_id' => \App\Models\Admin::factory(),
+            'creator_id' => User::factory(),
+            'scenario_id'    => Scenario::factory(), // ✅ REQUIRED
             'name' => $this->faker->words(3, true),
             'status' => $this->faker->randomElement([Game::STATUS_WAITING, Game::STATUS_PROCESSING, Game::STATUS_ENDED]),
             'code' => strtoupper($this->faker->unique()->bothify('GAME-####-????')),
