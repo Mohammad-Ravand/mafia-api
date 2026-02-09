@@ -1,0 +1,21 @@
+meta {
+  name: accept-join-to-game
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{BASE_URL}}/users/accept-join-to-game
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "game_id":1
+  }
+}
+
+settings {
+  encodeUrl: true
+}
